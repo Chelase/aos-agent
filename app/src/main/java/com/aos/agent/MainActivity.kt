@@ -242,6 +242,39 @@ private fun AOSAgentApp(
         val context = LocalContext.current
         val runtime = remember { AgentRuntime(context) }
 
+        // 浏览器导航通道：Agent 请求开页，界面决定怎么呈现。
+        // remember 保证对象稳定，闭包读到的 destination 始终是最新值。
+        val browserNavigator = remember {
+            com.aos.agent.ui.browser.BrowserNavigatorAdapter(
+                showForeground = { url ->
+                    // 停车：切到浏览器页并加载，用户能看到加载过程
+                    pendingUrl = url
+                    returnDestination = Destination.Chat
+                    destination = Destination.Browser
+                },
+                enqueue = { url ->
+                    // 驾驶：不能切页，记下来停车后自动打开
+                    browserViewModel.enqueueUrl(url)
+                },
+            )
+        }
+
+        // 通道要早于 refresh() 注入：refresh 会把工具注册进 ToolSystem
+        SideEffect {
+            runtime.setBrowserNavigator(browserNavigator)
+        }
+
+        // 行驶中排队的网址：停车后自动打开。
+        // 这里只负责切页——真正加载由浏览器页做（那边才有 WebView）。
+        // 不在这里取走 queuedUrl，否则浏览器页就拿不到它，页面不会打开。
+        val queuedUrl by browserViewModel.queuedUrl.collectAsStateWithLifecycle()
+        LaunchedEffect(queuedUrl, driveRestricted) {
+            val queued = queuedUrl ?: return@LaunchedEffect
+            if (driveRestricted) return@LaunchedEffect
+            returnDestination = Destination.Chat
+            destination = Destination.Browser
+        }
+
         fun openChatByVoice() {
             destination = Destination.Chat
             voiceController.startFromWake()
@@ -317,6 +350,7 @@ private fun AOSAgentApp(
                                     viewModel = browserViewModel,
                                     initialUrl = pendingUrl,
                                     onUrlConsumed = { pendingUrl = null },
+                                    driveRestricted = driveRestricted,
                                     onBackClick = {
                                         // 栈式返回：从聊天进来的回聊天，其他来源回首页
                                         val back = returnDestination ?: Destination.Home

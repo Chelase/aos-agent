@@ -205,6 +205,7 @@ WebView 内置 Chromium 内核，**渲染能力等同手机浏览器**：JS 引�
 | W2 | 内置浏览器页：用户可见、可点可滚、可输入 URL | L2 | 新增导航页 |
 | W3 | Agent 读当前页内容 | L3 | Agent 工具 |
 | W4 | Agent 操作页面：点按钮、填表单、滚动 | L3 | Agent 工具 |
+| W5 | Agent 自己打开新页面 | L3 | Agent 工具（`browser_open`） |
 
 **明确不做**：多标签页、书签同步、下载管理器、账号登录态持久化、无痕模式、广告拦截、扩展机制。
 
@@ -387,6 +388,33 @@ WebFetcher.fetch(url, options)
 
 **验收**：提示词单测断言含两个工具名；端到端跑一次真实搜索。
 
+### Phase 4：Agent 自己开新页
+
+#### Step 6：`browser_open` 工具 + 导航通道
+
+```
+BrowserOpenTool（core/tools）
+  ├─ BrowserInput.resolve(raw)   ← 域名补 https；非网址当搜索词
+  ├─ UrlGuard.check(url)         ← 非 https 公网 → rejected，不开
+  ├─ 驾驶态 → foreground=false（只排队），status=queued
+  └─ BrowserNavigator.open(url, foreground)
+        ├─ foreground=true  → MainActivity 切到浏览器页并加载
+        └─ foreground=false → 排队，停车后自动打开
+
+BrowserNavigator（core/web，接口）
+  └─ BrowserNavigatorAdapter（ui/browser，实现）
+       ├─ showForeground(url) → 切页
+       └─ enqueue(url)       → 排队
+```
+
+**工具契约**：
+- `name = "browser_open"`，`permission = Auto`（开页面不改数据、不提交表单）
+- 输入：`url`（必填）
+- 输出：`{status, url, foreground, detail}`，status ∈ `ok` / `queued` / `rejected` / `unavailable` / `loading`
+
+**验收**：单测覆盖守卫拦截、驾驶排队、通道缺失、页面未就绪；设备端覆盖排队与消费逻辑。
+端到端（Agent 开页 → 页面真的加载）已在模拟器实测，见 §8.11。
+
 ## 5. 验收清单
 
 **Phase 1（搜索）**
@@ -409,6 +437,15 @@ WebFetcher.fetch(url, options)
 - [x] fill 能触发 React/Vue 的 input/change 监听
 - [x] 写操作走 Ask 闸（无确认器即拒）
 - [x] 页面未打开/未加载完时，调用返回降级而非崩
+
+**Phase 4（Agent 自己开新页）** ✅ 模拟器端到端已实测（2026-11-14）
+- [x] `browser_open` 能让 Agent 打开新页（域名补 https、非网址当搜索词）
+- [x] URL 守卫对 `browser_open` 同样生效（内网/回环/IP 字面量/http 全拒）
+- [x] 驾驶态不切页，只排队；停车后自动打开
+- [x] 排队网址只有一个消费方（浏览器页），不会重复加载
+- [x] 开页后等页面就绪再返回，超时报 `loading` 而非假装成功
+- [x] **模拟器端到端**：模型发出 `browser_open` 调用 → 工具 → 通道 → 宿主切页 → WebView 加载
+      （`BrowserOpenAgentFlowTest`，设备内 SSE fixture，不依赖外网）
 
 **通用**
 - [ ] 现有单测无回归
@@ -447,9 +484,10 @@ WebFetcher.fetch(url, options)
 | Step 1 URL 守卫 + 能力探测 | **已完成** | `UrlGuard`（40 个测试）+ `WebCapability`（Phase 2 一并落地） |
 | Step 2 HTML 文本提取 | **已完成** | `HtmlTextExtractor`，12 个测试 |
 | Step 3 `web_search` | **已完成** | `WebSearchTool` + `DuckDuckGoSearchProvider`，18 个测试（含真实 fixture） |
-| Step 4 浏览器页 UI + 导航 | 未开始 | 需 `ui/browser/` + `AOSDestination.Browser` + 栈式导航 |
+| Step 4 浏览器页 UI + 导航 | **已完成（Phase 2）** | `ui/browser/` + `AOSDestination.Browser` + 栈式导航 |
 | Step 5 浏览器会话与 Agent 打通 | **已完成（Phase 3）** | `BrowserSessionHolder` 进程级单例；`BrowserController` 走 `BrowserSession` 接口 |
 | Step 6 `browser_read` / `browser_act` | **已完成（Phase 3）** | `BrowserReadTool` + `BrowserActTool` + `BrowserScripts`（纯函数脚本构造） |
+| Step 7 `browser_open`（Agent 自己开新页） | **已完成（Phase 4）** | `BrowserOpenTool` + `BrowserNavigator` 通道 + `BrowserNavigatorAdapter`；模拟器端到端已实测 |
 
 ### 8.1 Phase 1 已落地内容（2026-10-31）
 
@@ -568,11 +606,78 @@ Phase 2 引入 `web_fetch`（用户可控 URL）时必须处理这一点，否�
 
 ### 8.9 Phase 3 已知遗留
 
-- **Agent 只能在用户已打开的页面操作**：Agent 不能自己开新页面（`browser_read`/`browser_act` 都不接受 URL）。
-  要看新页面得先让用户在浏览器页打开，或用 `web_search` 找链接再让用户点。
-  自建 `web_fetch`（后台无头抓取）不在本期——无头 WebView 官方不支持。
+- ~~**Agent 只能在用户已打开的页面操作**：Agent 不能自己开新页面~~ —— **Phase 4 已解决**：
+  新增 `browser_open` 工具，Agent 可自己打开新页（驾驶态排队，停车后自动打开）。
+  仍不做的是后台无头抓取（`web_fetch`）——无头 WebView 官方不支持。
 - **写操作需人工确认**：无确认器注入时 `click`/`fill` 一律拒绝。这是刻意的安全边界，
   不是缺陷。
 - **页面状态与渲染之间有间隙**：`onPageFinished` 与 DOM 渲染完成之间存在短暂空档，
   `browser_read` 在宿主侧重试若干次覆盖这个间隙，仍未就绪则如实报 `loading`。
+
+### 8.10 Phase 4（Agent 自己开新页）已落地内容（2026-11-14）
+
+| 文件 | 职责 |
+|---|---|
+| `core/web/BrowserNavigator.kt` | 导航通道接口：工具请求开页，界面决定怎么呈现 |
+| `core/tools/BrowserOpenTool.kt` | `browser_open`，`permission = Auto`；状态 `ok`/`queued`/`rejected`/`unavailable`/`loading` |
+| `ui/browser/BrowserNavigatorAdapter.kt` | 通道的界面侧实现：前台切页 vs 后台排队（可单测） |
+| `core/web/BrowserInput.kt` | 从 `ui/browser/` 移到 `core/web/`——工具层要用它解析地址栏语义 |
+
+实现要点（踩过的坑）：
+
+- **工具层不能碰界面状态**：切页、排队、加载全是界面层的事，工具只发"打开这个网址"的请求。
+  通道形态与既有的 `AskUserChannel` / `ToolConfirmer` 一致。
+- **排队网址只能有一个消费方**：真正加载的动作在浏览器页（那里才有 WebView）。
+  最初宿主切页时顺手取走了排队项，浏览器页就再也拿不到它——页面根本不会打开。
+- **排队状态要如实报 `queued`**，不是 `ok`：否则模型以为已经打开，紧接着 `browser_read`
+  拿到"浏览器没开"，回头重试就撞上工具循环保护。
+- **开页是异步的**：界面层切页 → 建 WebView → 登记会话，在主线程的下一帧才完成。
+  工具要轮询 `BrowserSessionHolder.current()?.isAttached` 等就绪，超时报 `loading`。
+- **`BrowserInput` 搬家**：原来在 `ui/browser/`，工具层要用它就得依赖界面包——移到 `core/web/`。
+
+### 8.11 Phase 4 验收结果
+
+**单测**
+- [x] `BrowserOpenToolTest` 11 例全绿（守卫拦截、域名补 https、搜索词、驾驶排队、
+      通道缺失、页面未就绪、无确认器免确认）
+- [x] `BrowserNavigatorAdapterTest` 2 例全绿（前台切页 vs 后台排队）
+- [x] 提示词断言（提到 `browser_open`）
+- [x] JVM 单测 442 例，仅 `LlmStateMirrorTest` 失败——**既有问题**，
+      需要宿主 `sh` 命令，Windows 上没有，改动前即失败
+
+**设备端（AAOS 模拟器 `Automotive_1408p_landscape_with_Google_Play`，API 35）**
+- [x] 全量 68 例，仅 2 例失败，**均为既有问题**：
+      - `ConfigSeedInstrumentedTest.seedLlmConfig`——需 `-e seed_base_url` 等 instrumentation 参数，本就没传
+      - `AgentForegroundServiceTest.channelId_isStableForRuntimeNotifications`——
+        断言 `packageName == com.aos.agent`，debug 包带 `.debug` 后缀
+- [x] `BrowserOpenTest` 5 例：驾驶态排队、停车态排队被消费、排队项只消费一次、
+      后来者覆盖、端到端开页并加载
+- [x] `BrowserOpenAgentFlowTest` 1 例：**真正的端到端**——模型 SSE 发出 `browser_open`
+      工具调用 → 工具 → 导航通道 → 宿主切页 → WebView 真的加载
+- [x] 手工验证：浏览器页正常渲染（起始页、地址栏、快捷入口、底部操作条）；
+      驾驶态遮罩正常（状态栏显示"行驶中"，全屏压暗 + 居中提示）
+
+**踩过的坑（测试侧的，值得记）**
+- 断言"是否切到浏览器页"不能用 `browser_title`（"浏览器"）——导航栏的 `nav_browser`
+  **也是**"浏览器"且常驻屏幕，用它断言永远不成立。要用只在浏览器页出现的文案。
+- 模拟驾驶态要让**整个应用**处于驾驶态（`EXTRA_PREVIEW_DRIVE_RESTRICTED`），
+  只在工具层伪造是不够的：宿主那边还停着，它看到排队项就会切页——宿主按自己的判断
+  做了正确行为，但两层不一致，测的就不是"行驶中排队"这件事了。
+- SSE fixture 要循环 `accept()`：引擎会发两次请求（一次要工具调用，一次带工具结果回来）。
+- SSE 响应用 `Content-Length` 而非 chunked：chunked 不写结束块就断开，OkHttp 判协议错误，
+  工具调用根本不执行。
+- fixture worker 线程的异常会**连带杀掉 instrumentation 进程**，必须就地吞掉。
+
+**仍有的缺口**
+- [ ] 真机复测（模拟器无外网：`eth0` DOWN、无默认网络、无 ethernet 服务，
+      所以联网验证全走设备内 `127.0.0.1` fixture；真机上需再确认一次）
+- [ ] 真机复测：行驶中排队 → 停车自动打开的完整链路
+
+### 8.12 Phase 4 已知遗留
+
+- **开页会切走用户当前页面**：Agent 决定开页就把浏览器视图切过去。
+  免确认是有意的权衡（开页面不改数据），但用户在打字时被打断体感不好。
+  要更稳就得让 Agent 问一句，代价是每次开页都打扰——本期选了前者。
+- **驾驶中排队会覆盖前一个**：Agent 一次只开一个页面，留着多个会让"停车后打开哪个"不确定。
+- **端到端未实测**：设备端测试只覆盖排队与消费逻辑，真实开页链路还没在模拟器上跑过。
 

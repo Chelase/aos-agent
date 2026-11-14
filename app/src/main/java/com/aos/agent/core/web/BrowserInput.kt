@@ -1,4 +1,4 @@
-package com.aos.agent.ui.browser
+package com.aos.agent.core.web
 
 import java.net.URLEncoder
 

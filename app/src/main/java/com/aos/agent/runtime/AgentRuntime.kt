@@ -20,6 +20,7 @@ import com.aos.agent.core.tools.ProcessCommandRunner
 import com.aos.agent.core.tools.ShellTool
 import com.aos.agent.core.tools.SystemInfoTool
 import com.aos.agent.core.tools.BrowserActTool
+import com.aos.agent.core.tools.BrowserOpenTool
 import com.aos.agent.core.tools.BrowserReadTool
 import com.aos.agent.core.tools.Tool
 import com.aos.agent.core.tools.ToolSystem
@@ -98,6 +99,7 @@ class AgentRuntime(context: Context) {
     private var toolSystem: ToolSystem = ToolSystem()
     private var toolConfirmer: com.aos.agent.core.tools.ToolConfirmer? = null
     private var askUserChannel: AskUserChannel? = null
+    private var browserNavigator: com.aos.agent.core.web.BrowserNavigator? = null
     private var driveRestricted: () -> Boolean = { false }
 
     val sessionDir: File get() = File(appContext.filesDir, "sessions")
@@ -117,6 +119,16 @@ class AgentRuntime(context: Context) {
     /** 结构化提问通道：弹窗（非驾驶）或语音（驾驶），由界面层注入。 */
     fun setAskUserChannel(channel: AskUserChannel?) {
         askUserChannel = channel
+    }
+
+    /**
+     * 浏览器导航通道：由界面层注入。
+     *
+     * 工具层不碰界面状态——它只发出"打开这个网址"的请求，
+     * 切页、排队、加载全由界面层处置。
+     */
+    fun setBrowserNavigator(navigator: com.aos.agent.core.web.BrowserNavigator?) {
+        browserNavigator = navigator
     }
 
     /** 本地工具 + 已加载的远端工具；进页面与每次发送前都可以再调一次。 */
@@ -141,7 +153,11 @@ class AgentRuntime(context: Context) {
             AskUserTool(askUserChannel),
             // 联网搜索：只读公开信息，不登录不写回，免确认。
             WebSearchTool(),
-            // 浏览器：读当前页正文（只读，免确认）；操作页面按动作分级权限。
+            // 浏览器：开新页（免确认）；读当前页正文（只读，免确认）；操作页面按动作分级权限。
+            BrowserOpenTool(
+                navigator = { browserNavigator },
+                isDriveRestricted = { driveRestricted() },
+            ),
             BrowserReadTool(),
             BrowserActTool(),
         )

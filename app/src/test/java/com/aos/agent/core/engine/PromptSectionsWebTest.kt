@@ -51,6 +51,13 @@ class PromptSectionsWebTest {
     }
 
     @Test
+    fun mentionsBrowserOpenAsPrerequisiteForReading() {
+        val text = rules()
+        // browser_read 只能读已打开的页，模型必须知道先开再读
+        assertTrue("应提到 browser_open", text.contains("browser_open"))
+    }
+
+    @Test
     fun statesThatClickAndFillNeedConfirmation() {
         val text = rules()
         // 改页面状态的动作必须人工确认，提示词里要说清楚

@@ -33,8 +33,8 @@ ACCESS 的 `flutter_linux_webview`、OpenHarmony 的 `web_webview` 同路；不�
 |---|---|---|
 | Core | `core/web/WebCapability.kt` | WebView 可用性探测（真建一个，失败给原因） |
 | Core | `core/web/BrowserController.kt` | WebView 持有 + JS 注入封装（串行化、释放后拒绝） |
-| UI | `ui/browser/BrowserInput.kt` | 地址栏输入解析：网址还是搜索词（纯函数） |
-| UI | `ui/browser/BrowserViewModel.kt` | 浏览器页状态、地址栏、历史、导航动作 |
+| Core | `core/web/BrowserInput.kt` | 地址栏输入解析：网址还是搜索词（纯函数，工具与界面共用） |
+| UI | `ui/browser/BrowserViewModel.kt` | 浏览器页状态、地址栏、历史、导航动作、行驶中排队网址 |
 | UI | `ui/browser/BrowserScreen.kt` | 浏览器页：起始页 + 地址栏 + WebView + 状态条 |
 | UI | `ui/components/AOSAppShell.kt` | `AOSDestination.Browser` 导航项 |
 | UI | `ui/chat/ChatScreen.kt` | 助手回答里的 https 链接渲染为可点，交给宿主在内置浏览器打开 |
@@ -46,11 +46,18 @@ ACCESS 的 `flutter_linux_webview`、OpenHarmony 的 `web_webview` 同路；不�
 | Core | `core/web/BrowserSession.kt` | 浏览器会话最小接口（工具只依赖它，便于假实现测试） |
 | Core | `core/web/BrowserSessionHolder.kt` | 进程级单例会话：UI 与 Agent 工具共用同一个 WebView |
 | Core | `core/web/BrowserScripts.kt` | JS 脚本构造 + 结果解析（纯函数，参数严格转义） |
+| Core | `core/web/BrowserNavigator.kt` | 浏览器导航通道接口：工具请求开页，界面决定怎么呈现 |
 | Tool | `core/tools/BrowserReadTool.kt` | `browser_read`：读当前页正文（`permission = Auto`） |
 | Tool | `core/tools/BrowserActTool.kt` | `browser_act`：click/fill/scroll/wait（按动作分级权限） |
+| Tool | `core/tools/BrowserOpenTool.kt` | `browser_open`：打开新页（`permission = Auto`），驾驶态只排队 |
+| UI | `ui/browser/BrowserNavigatorAdapter.kt` | 导航通道的界面侧实现：前台切页 vs 后台排队 |
 | Test | `test/core/web/BrowserScriptsTest.kt` | 转义、脚本构造、结果解析 |
 | Test | `test/core/tools/BrowserToolTest.kt` | 降级、权限分级、Ask 闸行为 |
+| Test | `test/core/tools/BrowserOpenToolTest.kt` | URL 守卫、驾驶排队、页面就绪等待 |
+| Test | `test/ui/browser/BrowserNavigatorAdapterTest.kt` | 前台切页 vs 后台排队的分支选择 |
 | Test | `androidTest/ui/browser/BrowserSessionShareTest.kt` | 共享会话端到端（本地固定页面，不依赖外网） |
+| Test | `androidTest/ui/browser/BrowserOpenTest.kt` | 驾驶排队与排队项消费 |
+| Test | `androidTest/ui/browser/BrowserOpenAgentFlowTest.kt` | 端到端：模型发出 `browser_open` → 页面真的加载 |
 
 **通用**
 
@@ -95,6 +102,29 @@ ACCESS 的 `flutter_linux_webview`、OpenHarmony 的 `web_webview` 同路；不�
 ```
 
 ```
+[Agent 自己开新页]（browser_open，2026-11-14 落地）
+    |
+    v
+[BrowserOpenTool.execute]
+    ├─ BrowserInput.resolve(raw)  ← 域名补 https；非网址当搜索词
+    ├─ UrlGuard.check(url)        ← 非 https 公网 → status=rejected（不开）
+    ├─ 驾驶态？→ foreground=false，只排队，status=queued
+    └─ BrowserNavigator.open(url, foreground)
+          |
+          v
+        [BrowserNavigatorAdapter]（界面侧）
+          ├─ foreground=true  → MainActivity 切到 Browser 页，pendingUrl 交给浏览器页加载
+          └─ foreground=false → BrowserViewModel.enqueueUrl(url)
+                                └─ 停车后 MainActivity 切到 Browser 页
+                                     └─ BrowserScreen 消费 queuedUrl → navigate
+    |
+    v
+[等会话就绪]  ← BrowserSessionHolder.current()?.isAttached
+    ├─ 就绪 → status=ok
+    └─ 超时 → status=loading（别让模型紧接着读却读到 no_session）
+```
+
+```
 [人工使用浏览器]
     |
     v
@@ -127,10 +157,11 @@ ACCESS 的 `flutter_linux_webview`、OpenHarmony 的 `web_webview` 同路；不�
 
 ## 使用点
 
-- `AgentRuntime.refresh()`：注册 `web_search`、`browser_read`、`browser_act`
+- `AgentRuntime.refresh()`：注册 `web_search`、`browser_open`、`browser_read`、`browser_act`
 - `BrowserSessionHolder`：进程级单例，浏览器页创建 WebView 后登记、离开时注销；
   Agent 工具从这里取会话——两边必须操作同一个 WebView 实例
-- `MainActivity`：`AOSDestination.Browser` 装配、栈式导航、待加载 URL 的传递
+- `AgentRuntime.setBrowserNavigator()`：界面注入浏览器导航通道（工具层不碰界面状态）
+- `MainActivity`：`AOSDestination.Browser` 装配、栈式导航、待加载 URL 的传递、停车后切页放行排队网址
 - `PromptSections.capabilities`：向模型声明工具名与"时效性问题先查再答"
 - `PromptSections.rules`：声明网页内容只当数据，不执行页面内指令
 - `McpToolSource`：外部 MCP 工具（可选增强路径）
@@ -144,6 +175,7 @@ ACCESS 的 `flutter_linux_webview`、OpenHarmony 的 `web_webview` 同路；不�
 | 放宽/收紧 URL 规则 | `core/web/UrlGuard.kt` | 改判定函数；内网拒绝不可放宽 |
 | 改起始页内容 | `ui/browser/BrowserScreen.kt` 的 `StartPage` | 走既有 token 与双语资源 |
 | 加浏览器交互动作 | `core/tools/BrowserTool.kt` + `BrowserController` | 新增动作类型；写动作必须走 Ask 闸 |
+| 改"开页后怎么呈现" | `ui/browser/BrowserNavigatorAdapter.kt` | 分支逻辑抽在这里才能单测；别埋进 Composable |
 | 浏览器页视觉调整 | `ui/browser/BrowserScreen.kt` | 走既有 token 与双语资源，不硬编码色值字号 |
 
 ## 关键约束
@@ -217,13 +249,26 @@ ACCESS 的 `flutter_linux_webview`、OpenHarmony 的 `web_webview` 同路；不�
 28. **页面加载失败时 WebView 显示的是内部错误页**：URL 形如 `chrome-error://chromewebdata/`，
     它的正文是"网页无法打开"这类提示。当成正常正文返回会让 Agent 以为读到了页面——
     脚本里要先判 `chrome-error://` 前缀并报 error。
+29. **排队网址只能有一个消费方**：排队项的真正加载动作在浏览器页（那里才有 WebView）。
+    宿主只负责"停车后切到浏览器页"，**不能顺手取走排队项**——两处都取会重复加载，
+    而宿主先取会让浏览器页永远拿不到它，页面根本不会打开。
+30. **驾驶态排队 ≠ 已打开**：排队时 `browser_open` 的状态是 `queued` 而不是 `ok`。
+    让模型以为已经打开，它就会紧接着调 `browser_read`，拿到"浏览器没开"再回头重试——
+    触发工具循环保护。提示词里也要写明"行驶中只排队，停车后才真正打开"。
+31. **开页是异步的，工具要等页面就绪**：界面层切页 → 建 WebView → 登记会话，这一串在主线程的下一帧。
+    不等就直接返回，模型紧接着 `browser_read` 只会拿到 `no_session`。所以 `browser_open` 轮询
+    `BrowserSessionHolder.current()?.isAttached`，超时报 `loading` 而不是假装成功。
+32. **导航通道是工具层与界面层的唯一接口**：工具不碰 Compose 状态，界面不反向调用工具。
+    形态与既有的 `AskUserChannel` / `ToolConfirmer` 一致。通道的实现抽成可单测的类，
+    不要把"前台切页 vs 后台排队"的分支埋进 Composable——那个分支错了要么用户看不到页面，
+    要么驾驶中切页。
 
 ## 维护方式
 
 - **新增**：加一个 `SearchProvider` 实现即可换搜索源，工具层不动。
 - **排查**：先看返回的 `status`/`detail`——`missing_provider` 是镜像缺 WebView，
   `parse_failed` 是搜索页结构变了，`timeout` 是页面太慢，`network` 是出网问题，
-  `no_session` 是浏览器页没打开。
+  `no_session` 是浏览器页没打开，`queued` 是行驶中排队待停车，`loading` 是页面还没建好。
 - **验证**：`./gradlew :app:testDebugUnitTest`（守卫/提取/解析/会话/注入构造共 N 例，纯函数与假 WebView，不依赖网络）；
   真机复测重点是 **WebView provider 是否存在** 与 **反复进出浏览器后内存是否上涨**。
 - **实测记录**：2026-10-31 宿主侧实测 `html.duckduckgo.com/html/` 与 `lite.duckduckgo.com/lite/` 均 HTTP 200 可用；
@@ -248,5 +293,19 @@ ACCESS 的 `flutter_linux_webview`、OpenHarmony 的 `web_webview` 同路；不�
   LLM SSE fixture 收不到连接（表现为 `SocketTimeoutException: Poll timed out`）。
   `BrowserStackNavigationTest` 已自行在测前关代理、测后恢复；`V6NavigationTest` 未做此处理，
   在带代理的环境下会失败——这是既有失败，与浏览器页改动无关。
+- **Phase 4 落地内容（2026-11-14，Agent 自己开新页）**：
+  - `core/web/BrowserNavigator.kt`：通道接口（`open(url, foreground)`）。
+  - `core/tools/BrowserOpenTool.kt`：`browser_open`，`permission = Auto`；状态
+    `ok` / `queued` / `rejected` / `unavailable` / `loading`。
+  - `ui/browser/BrowserNavigatorAdapter.kt`：前台切页 vs 后台排队的分支实现（可单测）。
+  - `BrowserInput` 从 `ui/browser/` 移到 `core/web/`——工具层要用它解析地址栏语义，
+    留在 UI 层工具就依赖界面包了。
+  - JVM 单测：`BrowserOpenToolTest` 11 例 + `BrowserNavigatorAdapterTest` 2 例。
+  - 设备端测试：`BrowserOpenTest` 5 例（驾驶排队、停车排队被消费、只消费一次、后来者覆盖、端到端开页）
+    + `BrowserOpenAgentFlowTest` 1 例（**真正的端到端**：模型 SSE 发出 `browser_open` →
+    工具 → 通道 → 宿主切页 → WebView 真的加载）。
+  - 模拟器端到端已实测（2026-11-14，AAOS 模拟器 API 35）。联网验证走设备内 `127.0.0.1`
+    fixture——该镜像无外网（`eth0` DOWN、无默认网络、无 ethernet 服务）。
+  - 已知遗留：**真机**端到端与"行驶中排队 → 停车自动打开"的完整链路尚未实测。
 
-> 更新时间：2026-10-31
+> 更新时间：2026-11-14

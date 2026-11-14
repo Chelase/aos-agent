@@ -25,9 +25,8 @@ class BrowserReadTool(
 
     override val description: String =
         "读取内置浏览器当前打开页面的正文，返回页面标题、URL 与正文文本。" +
-            "只能读用户已经打开的页面，不能自己打开新页面——" +
-            "要看新页面请先让用户在浏览器页里打开，或用 web_search 找链接。" +
-            "页面未打开或仍在加载时返回对应状态，不会返回空内容冒充成功。"
+            "只能读已经打开的页面——页面没开时先用 browser_open 打开它。" +
+            "页面仍在加载时返回 loading 状态，不会返回空内容冒充成功。"
 
     override val inputSchema: kotlinx.serialization.json.JsonObject = buildJsonObject {
         put("type", "object")
@@ -44,7 +43,7 @@ class BrowserReadTool(
             ?: return ToolResult.Ok(
                 buildJsonObject {
                     put("status", "no_session")
-                    put("detail", "浏览器页没有打开。请先让用户打开内置浏览器页并加载一个页面")
+                    put("detail", "浏览器页没有打开。先用 browser_open 打开一个网址，再读它的正文")
                     put("content", "")
                 },
             )
@@ -52,7 +51,7 @@ class BrowserReadTool(
             return ToolResult.Ok(
                 buildJsonObject {
                     put("status", "no_session")
-                    put("detail", "浏览器页没有打开")
+                    put("detail", "浏览器页没有打开。先用 browser_open 打开一个网址，再读它的正文")
                     put("content", "")
                 },
             )

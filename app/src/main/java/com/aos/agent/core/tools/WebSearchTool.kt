@@ -31,7 +31,7 @@ class WebSearchTool(
     override val description: String =
         "联网搜索公开信息：按关键词返回若干条结果，每条含标题、链接、摘要。" +
             "查询时效性信息（最新版本、今天新闻、当前价格等）时先用它，不要凭记忆回答。" +
-            "返回的是摘要不是正文；要读具体页面正文需用 web_fetch。"
+            "返回的是摘要不是正文；要读具体页面正文，先用 browser_open 打开该链接，再用 browser_read 读。"
 
     override val inputSchema: JsonObject = buildJsonObject {
         put("type", "object")

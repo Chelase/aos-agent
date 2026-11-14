@@ -9,3 +9,7 @@
 - 文件命名建议：`YYYY-MM-DD-主题-handoff.md`；多 Agent 协作时追加 Agent 后缀，例如 `YYYY-MM-DD-主题-handoff-claude.md`。
 - 交接摘要不是长期机制文档；当内容变成稳定机制，应迁移或沉淀到 `mechanisms/`。
 - 当内容变成必须长期遵守的规则，应迁移或沉淀到 `rules/`。
+
+## 当前在册
+
+- [2026-11-14-browser-open-handoff.md](./2026-11-14-browser-open-handoff.md) — `browser_open` 落地（Phase 4）：Agent 可自己开新页，模拟器端到端已实测，缺真机复测

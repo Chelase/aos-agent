@@ -9,6 +9,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.lifecycle.AndroidViewModel
 import com.aos.agent.core.web.BrowserController
+import com.aos.agent.core.web.BrowserInput
 import com.aos.agent.core.web.BrowserSessionHolder
 import com.aos.agent.core.web.UrlGuard
 import com.aos.agent.core.web.WebCapability
@@ -66,6 +67,35 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private var webView: WebView? = null
 
     /**
+     * 行驶中排队的待打开网址。
+     *
+     * 开车时不能切页（危险动作），但 Agent 已经决定要看的页面不该丢——
+     * 记下来，停车后自动打开。
+     *
+     * **只有浏览器页会消费它**（真正加载网页的地方只有那里有 WebView）。
+     * 宿主只负责"停车后切到浏览器页"，不碰这个值——两处都取会出现重复加载。
+     */
+    private val _queuedUrl = MutableStateFlow<String?>(null)
+    val queuedUrl: StateFlow<String?> = _queuedUrl
+
+    /**
+     * 排队一个待打开的网址（驾驶态用）。
+     *
+     * 已有排队时后来者覆盖——Agent 一次只会开一个页面，
+     * 保留多个会让"停车后打开哪个"变得不确定。
+     */
+    fun enqueueUrl(url: String) {
+        _queuedUrl.value = url
+    }
+
+    /** 取出并清空排队项。由浏览器页在真正加载前调用。 */
+    fun takeQueuedUrl(): String? {
+        val queued = _queuedUrl.value
+        _queuedUrl.value = null
+        return queued
+    }
+
+    /**
      * 创建并绑定 WebView。只能调一次（重复创建会泄漏前一个）。
      *
      * 创建失败（无 WebView provider）时进入降级态，页面渲染原因说明。
@@ -78,6 +108,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         if (created == null) {
             val reason = (probe.availability as? WebCapability.Availability.Unavailable)?.reason
                 ?: "本机无法创建 WebView"
+            // 记下来：Agent 开页时能立刻知道"本机不支持浏览器"，而不是干等超时
+            BrowserSessionHolder.markUnavailable(reason)
             _state.value = BrowserUiState.Unavailable(reason)
             return
         }

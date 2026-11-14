@@ -63,9 +63,12 @@ fun BrowserScreen(
     onBackClick: () -> Unit,
     initialUrl: String? = null,
     onUrlConsumed: () -> Unit = {},
+    /** 行驶中：排队中的网址不能加载，等停车后由宿主切进来再打开。 */
+    driveRestricted: Boolean = false,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val addressBar by viewModel.addressBar.collectAsStateWithLifecycle()
+    val queuedUrl by viewModel.queuedUrl.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     // WebView 必须在页面存在期间活着；离开时显式释放 native 内存
@@ -83,6 +86,21 @@ fun BrowserScreen(
         if (ready.webView == null) return@LaunchedEffect
         viewModel.navigate(url)
         onUrlConsumed()
+    }
+
+    // 行驶中排队的网址：进入浏览器页且 WebView 就绪后打开。
+    // 这里才是唯一真正加载排队网址的地方——宿主只负责切页。
+    // 行驶中不加载：排队是为了停车后自动打开。
+    //
+    // key 用"WebView 是否就绪"而不是整个 state：state 每次进度更新都变，
+    // 用它当 key 会反复重启这个 effect（可能重复 navigate）。
+    val webViewReady = (state as? BrowserUiState.Ready)?.webView != null
+    LaunchedEffect(queuedUrl, webViewReady, driveRestricted) {
+        val queued = queuedUrl ?: return@LaunchedEffect
+        if (driveRestricted) return@LaunchedEffect
+        if (!webViewReady) return@LaunchedEffect
+        viewModel.navigate(queued)
+        viewModel.takeQueuedUrl()
     }
 
     Column(

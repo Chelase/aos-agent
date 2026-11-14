@@ -42,7 +42,7 @@ class BrowserActTool(
             "click（按 selector 或可见文本点击元素）、fill（按 selector 或字段名填写输入框）、" +
             "scroll（滚到某元素或滚到指定纵坐标）、wait（等待某选择器出现）。" +
             "click 与 fill 会改动页面状态，需要人工确认；scroll 与 wait 不改数据，直接执行。" +
-            "只能操作用户已经打开的页面，不能自己打开新页面。"
+            "只能操作已经打开的页面；页面没开时先用 browser_open 打开。"
 
     override val inputSchema: JsonObject = buildJsonObject {
         put("type", "object")
@@ -88,9 +88,9 @@ class BrowserActTool(
         if (action.isEmpty()) return ToolResult.Error("缺少 action 参数")
 
         val session = sessionProvider()
-            ?: return degrade("no_session", "浏览器页没有打开。请先让用户打开内置浏览器页并加载一个页面")
+            ?: return degrade("no_session", "浏览器页没有打开。先用 browser_open 打开一个网址，再操作页面")
         if (!session.isAttached) {
-            return degrade("no_session", "浏览器页没有打开")
+            return degrade("no_session", "浏览器页没有打开。先用 browser_open 打开一个网址，再操作页面")
         }
 
         return when (action) {
