@@ -1,15 +1,14 @@
 package com.aos.agent.ui.chat
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,7 +33,7 @@ import com.aos.agent.ui.components.*
 import com.aos.agent.ui.theme.*
 import com.aos.agent.ui.voice.*
 
-/** v6 对话：气泡、结构化工具轨迹及真实会话摘要。 */
+/** v12 对话：满宽信息流 + 顶会话带 + 底部输入坞。不再有右侧摘要栏。 */
 @Composable
 fun ChatScreen(
     entries: List<ChatEntry>, status: RuntimeStatus, busy: Boolean,
@@ -50,14 +49,23 @@ fun ChatScreen(
     LaunchedEffect(entries.size, busy) {
         if (entries.isNotEmpty()) listState.animateScrollToItem(entries.lastIndex)
     }
-    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        val showSummary = maxWidth >= AOSSizing.paneMinWidth && androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.2f
-        Row(Modifier.fillMaxSize()) {
-            Column(Modifier.weight(1f).fillMaxHeight().padding(AOSSizing.safeZone)) {
-                AOSPageHeader(stringResource(R.string.chat_title),
-                    subtitle = stringResource(if (status.canSend) R.string.chat_model_ready else R.string.chat_model_missing),
-                    onBackClick = onBackClick)
-                Spacer(Modifier.height(AOSSpacing.md))
+    Column(
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+            .padding(AOSSizing.safeZone),
+    ) {
+        AOSPageHeader(stringResource(R.string.chat_title),
+            subtitle = stringResource(if (status.canSend) R.string.chat_model_ready else R.string.chat_model_missing),
+            onBackClick = onBackClick)
+        Spacer(Modifier.height(AOSSpacing.sm))
+        // 顶会话带：消息/工具/技能/MCP 四格横排，替代原来的右侧栏
+        SessionStrip(
+            messages = entries.count { it is ChatEntry.User || it is ChatEntry.Assistant }.toString(),
+            tools = entries.count { it is ChatEntry.ToolCalled }.toString(),
+            skills = status.skills.size.toString(),
+            mcp = status.mcpTools.size.toString(),
+            model = status.llmDescribe,
+        )
+        Spacer(Modifier.height(AOSSpacing.md))
                 LazyColumn(
                     Modifier.weight(1f).fillMaxWidth(), state = listState,
                     verticalArrangement = Arrangement.spacedBy(AOSSpacing.md),
@@ -89,14 +97,32 @@ fun ChatScreen(
                 if (!status.canSend) Text(stringResource(R.string.chat_configure_hint),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = AOSSpacing.sm))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AOSSpacing.md)) {
+                // 输入坞：白面卡 + 麦克风 + 文本域 + 实色发送键
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(AOSSizing.cardCorner))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(
+                            width = AOSSizing.borderWidth,
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                            shape = RoundedCornerShape(AOSSizing.cardCorner),
+                        )
+                        .padding(AOSSpacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AOSSpacing.sm),
+                ) {
                     VoiceMicButton(voiceState.phase, voiceState.usable || voiceState.needsPermission, onVoiceToggle, iconOnly = true)
                     OutlinedTextField(
                         value = input, onValueChange = { input = it },
-                        modifier = Modifier.weight(1f).heightIn(min = AOSSizing.fieldHeight),
+                        modifier = Modifier.weight(1f).heightIn(min = AOSSizing.touchTarget),
                         placeholder = { Text(stringResource(R.string.chat_input_hint), style = MaterialTheme.typography.bodySmall) },
-                        singleLine = true, shape = RoundedCornerShape(AOSSizing.touchTarget),
+                        singleLine = true, shape = RoundedCornerShape(AOSSizing.badgeCorner),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            focusedBorderColor = Color.Transparent,
+                            unfocusedBorderColor = Color.Transparent,
+                        ),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                         keyboardActions = KeyboardActions(onSend = {
                             if (input.isNotBlank() && status.canSend && !busy) { onSend(input.trim()); input = "" }
@@ -106,26 +132,43 @@ fun ChatScreen(
                         if (input.isNotBlank() && status.canSend && !busy) { onSend(input.trim()); input = "" }
                     }, enabled = input.isNotBlank() && status.canSend && !busy)
                 }
-            }
-            if (showSummary) {
-                VerticalDivider(thickness = AOSSizing.borderWidth, color = MaterialTheme.colorScheme.outlineVariant)
-                Column(Modifier.width(AOSSizing.sidebarWidth).fillMaxHeight()
-                    .background(MaterialTheme.colorScheme.surface).padding(AOSSpacing.lg).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(AOSSpacing.md)) {
-                    AOSSectionHeader(stringResource(R.string.chat_session))
-                    AOSDataRow(stringResource(R.string.chat_session_messages), entries.count { it is ChatEntry.User || it is ChatEntry.Assistant }.toString())
-                    AOSRowDivider()
-                    AOSDataRow(stringResource(R.string.chat_session_tools), entries.count { it is ChatEntry.ToolCalled }.toString())
-                    AOSRowDivider()
-                    AOSDataRow(stringResource(R.string.chat_session_skills), status.skills.size.toString())
-                    AOSRowDivider()
-                    AOSDataRow(stringResource(R.string.chat_session_mcp), status.mcpTools.size.toString())
-                    Spacer(Modifier.height(AOSSpacing.lg))
-                    AOSSectionHeader(stringResource(R.string.settings_section_model))
-                    Text(status.llmDescribe, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+    }
+}
+
+/** 顶会话带：四格横排 + 模型行，替代原来的右侧摘要栏。 */
+@Composable
+private fun SessionStrip(messages: String, tools: String, skills: String, mcp: String, model: String) {
+    Column(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(AOSSizing.controlCorner))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(
+                width = AOSSizing.borderWidth,
+                color = MaterialTheme.colorScheme.outlineVariant,
+                shape = RoundedCornerShape(AOSSizing.controlCorner),
+            )
+            .padding(horizontal = AOSSpacing.lg, vertical = AOSSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(AOSSpacing.xs),
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AOSSpacing.xl)) {
+            StripCell(stringResource(R.string.chat_session_messages), messages, Modifier.weight(1f))
+            StripCell(stringResource(R.string.chat_session_tools), tools, Modifier.weight(1f))
+            StripCell(stringResource(R.string.chat_session_skills), skills, Modifier.weight(1f))
+            StripCell(stringResource(R.string.chat_session_mcp), mcp, Modifier.weight(1f))
         }
+        Text(
+            model, style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun StripCell(label: String, value: String, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AOSSpacing.sm)) {
+        Text(value, style = AOSDataText.standard, color = MaterialTheme.colorScheme.onSurface)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
 }
 
@@ -140,15 +183,16 @@ private fun ChatRow(entry: ChatEntry, onOpenLink: (String) -> Unit) {
         is ChatEntry.ToolCalled -> "${entry.tool}  ${entry.args}"
         is ChatEntry.ToolFinished -> "${entry.tool} [${entry.outcome}] ${entry.payload.take(240)}"
     }
-    val background = when {
+    val extended = AOSTheme
+    val background: Color = when {
         user -> MaterialTheme.colorScheme.primary
         tool -> MaterialTheme.colorScheme.surfaceContainer
-        entry is ChatEntry.Note -> AOSTheme.warningSurface
+        entry is ChatEntry.Note -> extended.warningSurface
         else -> MaterialTheme.colorScheme.surface
     }
     val foreground = when {
-        user -> MaterialTheme.colorScheme.onPrimary
-        entry is ChatEntry.Note -> AOSTheme.statusWarning
+        user -> Color.White
+        entry is ChatEntry.Note -> extended.statusWarning
         else -> MaterialTheme.colorScheme.onSurface
     }
     BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = if (user) Alignment.CenterEnd else Alignment.CenterStart) {
@@ -159,9 +203,20 @@ private fun ChatRow(entry: ChatEntry, onOpenLink: (String) -> Unit) {
         val bubbleModifier = Modifier.widthIn(max = bubbleWidth)
             .clip(RoundedCornerShape(
                 topStart = AOSSizing.cardCorner, topEnd = AOSSizing.cardCorner,
-                bottomStart = if (user) AOSSizing.cardCorner else AOSSpacing.sm,
-                bottomEnd = if (user) AOSSpacing.sm else AOSSizing.cardCorner))
-            .background(background).padding(horizontal = AOSSpacing.lg, vertical = AOSSpacing.md)
+                bottomStart = if (user) AOSSizing.cardCorner else AOSSpacing.xs,
+                bottomEnd = if (user) AOSSpacing.xs else AOSSizing.cardCorner))
+            .background(background)
+            .then(
+                if (user || tool || entry is ChatEntry.Note) Modifier else Modifier.border(
+                    width = AOSSizing.borderWidth,
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    shape = RoundedCornerShape(
+                        topStart = AOSSizing.cardCorner, topEnd = AOSSizing.cardCorner,
+                        bottomStart = AOSSizing.cardCorner, bottomEnd = AOSSpacing.xs,
+                    ),
+                ),
+            )
+            .padding(horizontal = AOSSpacing.lg, vertical = AOSSpacing.md)
         if (linkable) {
             LinkifiedText(
                 text = text,
@@ -181,9 +236,7 @@ private fun ChatRow(entry: ChatEntry, onOpenLink: (String) -> Unit) {
 
 /**
  * 把文本里的 https 链接渲染成可点的。
- *
- * 链接必须是 https 公网地址——抽取时已过 [com.aos.agent.core.web.UrlExtractor]
- * 的守卫，明文 http 和内网地址根本不会进来。
+ * 链接必须是 https 公网地址——抽取时已过 [com.aos.agent.core.web.UrlExtractor] 的守卫。
  */
 @Composable
 private fun LinkifiedText(
@@ -194,8 +247,7 @@ private fun LinkifiedText(
 ) {
     val links = remember(text) { UrlExtractor.extract(text) }
     val linkColor = MaterialTheme.colorScheme.primary
-    // 回调每次重组都是新实例。用 rememberUpdatedState 兜住，
-    // 否则记住的 AnnotatedString 会一直用第一次那个回调。
+    // 回调每次重组都是新实例。用 rememberUpdatedState 兜住。
     val currentOpen by rememberUpdatedState(onOpenLink)
     val annotated = remember(text, links, linkColor) {
         buildAnnotatedString {

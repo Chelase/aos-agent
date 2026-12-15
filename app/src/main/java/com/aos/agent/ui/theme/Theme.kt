@@ -11,11 +11,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
- * AOSAgent 主题（v6 原型双主题）：日间浅色（默认）+ 夜间深色，[darkTheme] 切换。
- * 色值来源见 `.agent-rules/docs/原型/design.md` §2。
- *
- * 主题状态存 ThemeStore（DataStore，唯一真相），切换由设置页触发并重建 Activity，
- * Composable 内不持有主题状态（design.md §9）。
+ * AOSAgent 主题（v11「Kiln Porcelain」）：瓷釉日间（主脸） + 墨蓝夜间。
+ * 实色窑变钴蓝，无大面积渐变。色值来源见 Color.kt。主题状态存 ThemeStore（DataStore，唯一真相），
+ * 切换由设置页触发并重建 Activity，Composable 内不持有主题状态。
  */
 
 private val AOSLightColorScheme = lightColorScheme(
@@ -70,7 +68,7 @@ private val AOSDarkColorScheme = darkColorScheme(
     onErrorContainer = AOSStatusErrorDark,
 )
 
-/** Material3 色板覆盖不到的扩展 token（语义状态、层级文本、品牌边框），两主题各一份。 */
+/** Material3 色板覆盖不到的扩展 token（语义状态、层级文本、瓷轨、终端），两主题各一份。 */
 @Immutable
 data class AOSExtendedColors(
     val statusSuccess: Color,
@@ -83,10 +81,11 @@ data class AOSExtendedColors(
     val infoSurface: Color,
     val textTertiary: Color,
     val borderAccent: Color,
-    val accentDim: Color,
     val rail: Color,
+    val onContainer: Color,
     val terminalBackground: Color,
     val terminalForeground: Color,
+    val isDark: Boolean,
 )
 
 private val AOSLightExtendedColors = AOSExtendedColors(
@@ -100,10 +99,11 @@ private val AOSLightExtendedColors = AOSExtendedColors(
     infoSurface = AOSInfoSurfaceLight,
     textTertiary = AOSTextTertiaryLight,
     borderAccent = AOSBorderAccentLight,
-    accentDim = AOSAccentDimLight,
     rail = AOSRailLight,
-    terminalBackground = AOSTerminalBackground,
+    onContainer = AOSOnContainerLight,
+    terminalBackground = AOSTerminalBackgroundLight,
     terminalForeground = AOSTerminalForeground,
+    isDark = false,
 )
 
 private val AOSDarkExtendedColors = AOSExtendedColors(
@@ -117,10 +117,11 @@ private val AOSDarkExtendedColors = AOSExtendedColors(
     infoSurface = AOSInfoSurfaceDark,
     textTertiary = AOSTextTertiaryDark,
     borderAccent = AOSBorderAccentDark,
-    accentDim = AOSAccentDimDark,
     rail = AOSRailDark,
+    onContainer = AOSOnContainerDark,
     terminalBackground = AOSTerminalBackground,
     terminalForeground = AOSTerminalForeground,
+    isDark = true,
 )
 
 private val LocalAOSExtendedColors = staticCompositionLocalOf { AOSDarkExtendedColors }

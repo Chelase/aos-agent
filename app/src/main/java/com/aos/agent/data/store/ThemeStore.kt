@@ -35,7 +35,7 @@ class ThemeStore(
     private companion object {
         val KEY_DARK_THEME = booleanPreferencesKey("dark_theme")
 
-        /** 默认日间（浅色）——用户钉定的主脸。 */
+        /** 默认日间（瓷釉白）——v11 设计的主脸。 */
         const val DEFAULT_DARK = false
     }
 }

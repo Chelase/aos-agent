@@ -1,3 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v11 瓷信：方信封 + 瓷片菱形。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="28dp" android:height="28dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M21,11 C21,16 17,19 12,19 L5,22 L5,17 C3,15 2,13 2,10 C2,5 6,2 12,2 C17,2 21,6 21,11 Z M7,9 L16,9 M7,13 L13,13" android:fillColor="@android:color/transparent" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M4,6 L4,18 L20,18 L20,6 Z" android:fillColor="@android:color/transparent" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineJoin="round" />
+    <path android:pathData="M4.5,7 L12,13 L19.5,7" android:fillColor="@android:color/transparent" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M12,15.2 m-1.1,0 a1.1,1.1 0,1 0,2.2,0 a1.1,1.1 0,1 0,-2.2,0" android:fillColor="#FFFFFFFF" />
 </vector>

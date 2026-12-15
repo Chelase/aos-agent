@@ -120,20 +120,17 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(AOSSpacing.lg))
 
+            SettingsBand(
+                asr = stringResource(if (speechInputAvailable) R.string.badge_ready else R.string.value_unavailable),
+                tts = stringResource(if (speechOutputAvailable) R.string.badge_ready else R.string.value_unavailable),
+                version = appVersionLabel,
+            )
+
+            Spacer(modifier = Modifier.height(AOSSpacing.lg))
+
             AOSAdaptivePanes(
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 first = {
-                    AOSCard(Modifier.fillMaxWidth()) {
-                        AOSSectionHeader(stringResource(R.string.settings_capabilities))
-                        Spacer(Modifier.height(AOSSpacing.md))
-                        AOSDataRow(stringResource(R.string.settings_capability_asr), stringResource(if (speechInputAvailable) R.string.badge_ready else R.string.value_unavailable))
-                        AOSRowDivider()
-                        AOSDataRow(stringResource(R.string.settings_capability_tts), stringResource(if (speechOutputAvailable) R.string.badge_ready else R.string.value_unavailable))
-                        if (!speechInputAvailable || !speechOutputAvailable) Text(
-                            stringResource(R.string.settings_capability_hint),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
                 AOSSectionHeader(title = stringResource(R.string.settings_section_appearance))
                 AOSCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
@@ -489,6 +486,38 @@ private fun updateFailureRes(failure: UpdateFailure): Int = when (failure) {
     UpdateFailure.NETWORK -> R.string.update_err_network
     UpdateFailure.BAD_MANIFEST -> R.string.update_err_manifest
     UpdateFailure.UNTRUSTED_SOURCE -> R.string.update_err_untrusted
+}
+
+/** 设置页顶总览带：ASR / TTS / 版本三格，替代原来的能力卡。 */
+@Composable
+private fun SettingsBand(asr: String, tts: String, version: String) {
+    Row(
+        Modifier.fillMaxWidth()
+            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(AOSSizing.cardCorner))
+            .padding(horizontal = AOSSpacing.xl, vertical = AOSSpacing.lg),
+        horizontalArrangement = Arrangement.spacedBy(AOSSpacing.xl),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BandCell(stringResource(R.string.settings_capability_asr), asr, Modifier.weight(1f))
+        BandCell(stringResource(R.string.settings_capability_tts), tts, Modifier.weight(1f))
+        BandCell(stringResource(R.string.home_version), version.ifBlank { stringResource(R.string.value_unavailable) }, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun BandCell(overline: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AOSSpacing.xs)) {
+        Text(
+            overline.uppercase(), style = MaterialTheme.typography.labelMedium,
+            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.72f),
+            maxLines = 1,
+        )
+        Text(
+            value, style = com.aos.agent.ui.theme.AOSDataText.standard,
+            color = androidx.compose.ui.graphics.Color.White,
+            maxLines = 1,
+        )
+    }
 }
 
 /** 更新结果行：结论、下载地址、失败原因都走这里，保证每次检查都有看得见的回音。 */

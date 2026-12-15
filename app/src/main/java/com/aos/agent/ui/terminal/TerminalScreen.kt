@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import com.aos.agent.ui.theme.AOSDataText
 import com.aos.agent.ui.components.AOSPageHeader
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.draw.clip
@@ -17,8 +19,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -45,8 +50,8 @@ import com.aos.agent.ui.theme.AOSSpacing
 import com.aos.agent.ui.theme.AOSTheme
 
 /**
- * 终端页（design.md 卡片式顶栏 + 满宽终端区 + 输入栏）：
- * 真实 shell 经 PTY 驱动，画布纵向拖拽翻回滚，输入栏支持多行粘贴。
+ * 终端页 v12：窗口铬 + 暗画布 + 下置控制排。不再用白面顶栏配大圆角盒。
+ * 状态条收进窗口顶（红绿灯 + 标题 + 运行徽），输入区固定为“输入行 + 快捷键排”。
  */
 @Composable
 fun TerminalScreen(
@@ -70,30 +75,39 @@ fun TerminalScreen(
         )
         Spacer(modifier = Modifier.height(AOSSpacing.lg))
 
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
                 .clip(RoundedCornerShape(AOSSizing.cardCorner))
                 .background(AOSTheme.terminalBackground)
-                .padding(AOSSpacing.lg),
+                .border(
+                    width = AOSSizing.borderWidth,
+                    color = if (AOSTheme.isDark) MaterialTheme.colorScheme.outline else AOSTheme.borderAccent,
+                    shape = RoundedCornerShape(AOSSizing.cardCorner),
+                ),
         ) {
-            val session = (state as? TerminalUiState.Running)?.session
-            TerminalCanvas(
-                session = session,
-                frameTick = frameTick,
-                onSizeChanged = viewModel::updateSize,
-            )
-            when (val current = state) {
-                TerminalUiState.Starting -> CenteredNotice(
-                    text = stringResource(R.string.terminal_starting),
+            WindowChrome(running = state is TerminalUiState.Running)
+            Box(
+                Modifier.fillMaxWidth().weight(1f).padding(horizontal = AOSSpacing.lg).padding(bottom = AOSSpacing.md),
+            ) {
+                val session = (state as? TerminalUiState.Running)?.session
+                TerminalCanvas(
+                    session = session,
+                    frameTick = frameTick,
+                    onSizeChanged = viewModel::updateSize,
                 )
-                is TerminalUiState.Exited -> CenteredNotice(
-                    text = stringResource(R.string.terminal_session_exited, current.exitCode),
-                    actionText = stringResource(R.string.terminal_restart),
-                    onAction = viewModel::restart,
-                )
-                is TerminalUiState.Running -> Unit
+                when (val current = state) {
+                    TerminalUiState.Starting -> CenteredNotice(
+                        text = stringResource(R.string.terminal_starting),
+                    )
+                    is TerminalUiState.Exited -> CenteredNotice(
+                        text = stringResource(R.string.terminal_session_exited, current.exitCode),
+                        actionText = stringResource(R.string.terminal_restart),
+                        onAction = viewModel::restart,
+                    )
+                    is TerminalUiState.Running -> Unit
+                }
             }
         }
 
@@ -118,6 +132,30 @@ private fun TopBar(
     ) {
         AOSStatusBadge(stringResource(if (running) R.string.terminal_status_running else R.string.terminal_status_stopped),
             if (running) AOSStatusTone.SUCCESS else AOSStatusTone.NEUTRAL)
+    }
+}
+
+/** 窗口顶条：红绿灯 + 标题 + 运行点，替代原来光秃的暗盒顶。 */
+@Composable
+private fun WindowChrome(running: Boolean) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = AOSSpacing.lg, vertical = AOSSpacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AOSSpacing.sm),
+    ) {
+        listOf(Color(0xFFFF5F57), Color(0xFFFEBC2E), Color(0xFF28C840)).forEach { dot ->
+            Box(Modifier.size(AOSSpacing.md).clip(CircleShape).background(dot.copy(alpha = 0.9f)))
+        }
+        Spacer(Modifier.size(AOSSpacing.sm))
+        Text(
+            stringResource(R.string.terminal_title),
+            style = MaterialTheme.typography.bodySmall,
+            color = AOSTheme.terminalForeground.copy(alpha = 0.75f),
+            modifier = Modifier.weight(1f),
+        )
+        Box(Modifier.size(AOSSpacing.sm).clip(CircleShape).background(
+            if (running) Color(0xFF28C840) else Color(0xFF8A9AB5),
+        ))
     }
 }
 
@@ -151,6 +189,7 @@ private fun CenteredNotice(
     }
 }
 
+/** 输入区 v12：输入行置顶全宽，快捷键排垫底。不再按宽度折叠。 */
 @Composable
 private fun InputBar(
     enabled: Boolean,
@@ -166,33 +205,30 @@ private fun InputBar(
         }
     }
 
-    androidx.compose.foundation.layout.BoxWithConstraints {
-        val compact = maxWidth < AOSSizing.paneMinWidth
-        val field: @Composable (Modifier) -> Unit = { fieldModifier ->
-            OutlinedTextField(
-                value = input, onValueChange = { input = it },
-                modifier = fieldModifier.heightIn(min = AOSSizing.fieldHeight),
-                enabled = enabled, singleLine = true,
-                shape = RoundedCornerShape(AOSSizing.cardCorner),
-                textStyle = AOSDataText.standard,
-                placeholder = { Text(stringResource(R.string.terminal_input_hint), style = MaterialTheme.typography.bodySmall) },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { if (enabled) submit() }),
-            )
-        }
-        val keys: @Composable () -> Unit = {
-            AOSSecondaryButton(stringResource(R.string.terminal_key_tab), { onControl(0x09) }, enabled = enabled)
-            AOSSecondaryButton(stringResource(R.string.terminal_key_ctrl_c), { onControl(0x03) }, enabled = enabled)
-            AOSSecondaryButton(stringResource(R.string.terminal_key_esc), { onControl(0x1B) }, enabled = enabled)
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(AOSSpacing.sm)) {
-            if (compact) field(Modifier.fillMaxWidth())
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AOSSpacing.sm)) {
-                keys()
-                if (!compact) field(Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
-                AOSPrimaryButton(stringResource(R.string.terminal_send), submit, enabled = enabled && input.isNotBlank())
-            }
+    Column(verticalArrangement = Arrangement.spacedBy(AOSSpacing.sm)) {
+        OutlinedTextField(
+            value = input, onValueChange = { input = it },
+            modifier = Modifier.fillMaxWidth().heightIn(min = AOSSizing.fieldHeight),
+            enabled = enabled, singleLine = true,
+            shape = RoundedCornerShape(AOSSizing.cardCorner),
+            textStyle = AOSDataText.standard,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+            ),
+            placeholder = { Text(stringResource(R.string.terminal_input_hint), style = MaterialTheme.typography.bodySmall) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+            keyboardActions = KeyboardActions(onSend = { if (enabled) submit() }),
+        )
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AOSSpacing.sm),
+        ) {
+            AOSSecondaryButton(stringResource(R.string.terminal_key_tab), { onControl(0x09) }, enabled = enabled, modifier = Modifier.weight(1f))
+            AOSSecondaryButton(stringResource(R.string.terminal_key_ctrl_c), { onControl(0x03) }, enabled = enabled, modifier = Modifier.weight(1f))
+            AOSSecondaryButton(stringResource(R.string.terminal_key_esc), { onControl(0x1B) }, enabled = enabled, modifier = Modifier.weight(1f))
+            AOSPrimaryButton(stringResource(R.string.terminal_send), submit, enabled = enabled && input.isNotBlank(), modifier = Modifier.weight(1f))
         }
     }
 }

@@ -61,18 +61,26 @@ fun VoiceMicButton(
 ) {
     val actionLabel = stringResource(labelOf(phase))
     if (iconOnly) {
-        androidx.compose.material3.FilledIconButton(
-            onClick = onClick, enabled = enabled,
-            modifier = modifier.size(targetSize).semantics { contentDescription = actionLabel },
-            colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.primary,
-            ),
+        // v8 实色钴蓝圆钮：唯一高饱和控件，一眼锁定"对车说话"
+        val interaction = remember { MutableInteractionSource() }
+        val pressed by interaction.collectIsPressedAsState()
+        Box(
+            modifier = modifier
+                .size(targetSize)
+                .scale(if (pressed && enabled) 0.96f else 1f)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .then(
+                    if (enabled) Modifier.background(MaterialTheme.colorScheme.primary)
+                    else Modifier.background(MaterialTheme.colorScheme.surfaceVariant),
+                )
+                .clickable(enabled = enabled, interactionSource = interaction, indication = null, onClick = onClick)
+                .semantics { contentDescription = actionLabel },
+            contentAlignment = Alignment.Center,
         ) {
-            Box {
-                MicGlyph(if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    Modifier.size(targetSize * 0.42f))
-            }
+            MicGlyph(
+                color = if (enabled) Color.White else AOSTheme.textTertiary,
+                modifier = Modifier.size(targetSize * 0.42f),
+            )
         }
         return
     }

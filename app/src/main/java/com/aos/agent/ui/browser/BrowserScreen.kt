@@ -3,6 +3,7 @@ package com.aos.agent.ui.browser
 import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -207,14 +208,14 @@ private fun BrowserBody(
             }
         }
 
-        // 加载进度：只在加载时占位，避免页面跳动
-        if (ready.loading) {
-            LinearProgressIndicator(
-                progress = { ready.progress / 100f },
-                modifier = Modifier.fillMaxWidth().height(AOSSizing.borderWidth * 3),
-            )
-        } else {
-            Spacer(Modifier.height(AOSSizing.borderWidth * 3))
+        // 加载进度：顶细蓝线，不占位跳动
+        Box(Modifier.fillMaxWidth().height(AOSSizing.hairline * 3)) {
+            if (ready.loading) {
+                LinearProgressIndicator(
+                    progress = { ready.progress / 100f },
+                    modifier = Modifier.fillMaxWidth().height(AOSSizing.hairline * 3),
+                )
+            }
         }
 
         // 错误条：加载失败给可读原因 + 重试，不白屏
@@ -229,11 +230,12 @@ private fun BrowserBody(
             }
         }
 
+        // 内容区 v12：全幅直铺，无圆角卡套，WebView 顶天立地
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .clip(RoundedCornerShape(AOSSizing.cardCorner)),
+                .background(androidx.compose.ui.graphics.Color.Black),
         ) {
             val webView = ready.webView
             if (webView == null) {
@@ -254,28 +256,36 @@ private fun BrowserBody(
             }
         }
 
-        // 底部导航条
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = AOSSpacing.sm),
-            horizontalArrangement = Arrangement.spacedBy(AOSSpacing.sm),
-        ) {
-            AOSSecondaryButton(
-                text = stringResource(R.string.browser_back),
-                onClick = viewModel::goBack,
-                enabled = ready.canGoBack,
-                modifier = Modifier.weight(1f),
-            )
-            AOSSecondaryButton(
-                text = stringResource(R.string.browser_forward),
-                onClick = viewModel::goForward,
-                enabled = ready.canGoForward,
-                modifier = Modifier.weight(1f),
-            )
-            AOSSecondaryButton(
-                text = stringResource(R.string.browser_reload),
-                onClick = viewModel::reload,
-                modifier = Modifier.weight(1f),
-            )
+        // 底部坞：悬浮中置三键，不再是撑满的三等分布钮
+        Box(Modifier.fillMaxWidth().padding(vertical = AOSSpacing.sm), contentAlignment = Alignment.Center) {
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(AOSSizing.badgeCorner))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .border(
+                        width = AOSSizing.borderWidth,
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        shape = RoundedCornerShape(AOSSizing.badgeCorner),
+                    )
+                    .padding(AOSSpacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(AOSSpacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AOSSecondaryButton(
+                    text = stringResource(R.string.browser_back),
+                    onClick = viewModel::goBack,
+                    enabled = ready.canGoBack,
+                )
+                AOSSecondaryButton(
+                    text = stringResource(R.string.browser_forward),
+                    onClick = viewModel::goForward,
+                    enabled = ready.canGoForward,
+                )
+                AOSSecondaryButton(
+                    text = stringResource(R.string.browser_reload),
+                    onClick = viewModel::reload,
+                )
+            }
         }
     }
 }
@@ -308,7 +318,7 @@ private fun StartPage(onOpen: (String) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(
-                modifier = Modifier.fillMaxWidth().widthIn(max = 900.dp),
+                modifier = Modifier.fillMaxWidth().widthIn(max = AOSSizing.contentMaxWidth),
                 horizontalArrangement = Arrangement.spacedBy(AOSSpacing.sm),
             ) {
                 listOf(
