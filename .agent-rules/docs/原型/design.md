@@ -1,98 +1,103 @@
 ---
-name: AOS-Agent v6
-description: 原生车载 Agent 的蓝灰 Material 工作台
+name: AOS-Agent v11
+description: 原生车载 Agent 的窑瓷蓝白现代座舱
 colors:
-  primary-light: "#0B57D0"
-  primary-dark: "#A8C7FA"
+  primary-light: "#1638A8"
+  primary-dark: "#8AB4FF"
   on-primary-light: "#FFFFFF"
-  on-primary-dark: "#06275F"
-  background-light: "#F4F6FA"
-  background-dark: "#0B0F17"
+  on-primary-dark: "#06102A"
+  background-light: "#F5F7FB"
+  background-dark: "#060B16"
   surface-light: "#FFFFFF"
-  surface-dark: "#131A26"
-  container-light: "#E9EEF6"
-  container-dark: "#1A2331"
-  container-high-light: "#E1E8F2"
-  container-high-dark: "#222D40"
+  surface-dark: "#0C152B"
+  container-light: "#E8EEF9"
+  container-dark: "#13203A"
+  container-high-light: "#F0F4FC"
+  container-high-dark: "#162544"
   rail-light: "#FFFFFF"
-  rail-dark: "#101722"
-  on-surface-light: "#191C22"
-  on-surface-dark: "#E3E7EE"
-  on-surface-variant-light: "#43474E"
-  on-surface-variant-dark: "#B4BCC9"
-  tertiary-text-light: "#6B7280"
-  tertiary-text-dark: "#8A94A6"
-  selected-light: "#D3E3FD"
-  selected-dark: "#29425F"
-  on-selected-light: "#041E49"
-  on-selected-dark: "#D3E3FD"
-  outline-light: "#C4C6D0"
-  outline-dark: "#3A4454"
-  success-light: "#146C2E"
-  success-dark: "#7BD88F"
-  warning-light: "#7A4A00"
-  warning-dark: "#F0B429"
-  error-light: "#BA1A1A"
-  error-dark: "#FFB4AB"
-  success-surface-light: "#D3F2D9"
-  success-surface-dark: "#0E3B1E"
-  warning-surface-light: "#FFDE9E"
-  warning-surface-dark: "#4A3200"
-  error-surface-light: "#FFDAD6"
-  error-surface-dark: "#93000A"
-  terminal-background: "#080D14"
-  terminal-foreground: "#D3E3FD"
+  rail-dark: "#0A1328"
+  on-surface-light: "#0C152B"
+  on-surface-dark: "#F1F5FD"
+  on-surface-variant-light: "#3E4F6B"
+  on-surface-variant-dark: "#A9BCD8"
+  tertiary-text-light: "#8A9AB5"
+  tertiary-text-dark: "#64748F"
+  selected-light: "#D3DFF7"
+  selected-dark: "#1A2C55"
+  on-selected-light: "#0A1C44"
+  on-selected-dark: "#D6E4FF"
+  outline-light: "#B9C9E6"
+  outline-dark: "#2C3E64"
+  outline-subtle-light: "#DDE6F5"
+  outline-subtle-dark: "#1A2742"
+  success-light: "#166534"
+  success-dark: "#4ADE80"
+  warning-light: "#92400E"
+  warning-dark: "#FFB84D"
+  error-light: "#B91C1C"
+  error-dark: "#FF8A80"
+  success-surface-light: "#DFF2E3"
+  success-surface-dark: "#0A3320"
+  warning-surface-light: "#FFFFEDC2"
+  warning-surface-dark: "#422E06"
+  error-surface-light: "#FFFFE0DC"
+  error-surface-dark: "#4A130E"
+  terminal-background: "#04070E"
+  terminal-foreground: "#C9DCFF"
 typography:
   display:
     fontFamily: "Android sans-serif with system CJK fallback"
-    fontSize: "56sp"
+    fontSize: "40sp"
     fontWeight: 700
-    lineHeight: "64sp"
-    letterSpacing: "-0.02em"
+    lineHeight: "48sp"
+    letterSpacing: "-0.01em"
   headline:
     fontFamily: "Android sans-serif with system CJK fallback"
-    fontSize: "36sp"
+    fontSize: "28sp"
     fontWeight: 700
-    lineHeight: "44sp"
+    lineHeight: "36sp"
   title:
     fontFamily: "Android sans-serif with system CJK fallback"
-    fontSize: "24sp"
+    fontSize: "20sp"
     fontWeight: 500
-    lineHeight: "32sp"
+    lineHeight: "28sp"
   body:
     fontFamily: "Android sans-serif with system CJK fallback"
-    fontSize: "22sp"
+    fontSize: "20sp"
     fontWeight: 400
-    lineHeight: "32sp"
+    lineHeight: "30sp"
   supporting:
     fontFamily: "Android sans-serif with system CJK fallback"
+    fontSize: "17sp"
+    fontWeight: 400
+    lineHeight: "25sp"
+  label:
+    fontFamily: "Android sans-serif with system CJK fallback"
+    fontSize: "19sp"
+    fontWeight: 600
+    lineHeight: "27sp"
+  data:
+    fontFamily: "Android monospace"
     fontSize: "18sp"
     fontWeight: 400
     lineHeight: "26sp"
-  label:
-    fontFamily: "Android sans-serif with system CJK fallback"
-    fontSize: "20sp"
-    fontWeight: 500
-    lineHeight: "28sp"
-  data:
-    fontFamily: "Android monospace"
-    fontSize: "20sp"
-    fontWeight: 400
-    lineHeight: "28sp"
   metric:
-    fontFamily: "Android sans-serif with system CJK fallback"
-    fontSize: "44sp"
+    fontFamily: "Android monospace"
+    fontSize: "30sp"
     fontWeight: 700
-    lineHeight: "56sp"
+    lineHeight: "36sp"
   terminal:
     fontFamily: "Android monospace"
     fontSize: "22sp"
     fontWeight: 400
     lineHeight: "32sp"
 rounded:
-  card: "20dp"
-  control: "18dp"
+  card: "16dp"
+  control: "10dp"
+  mast: "20dp"
+  mast-item: "14dp"
 spacing:
+  xxs: "2dp"
   xs: "4dp"
   sm: "8dp"
   md: "16dp"
@@ -105,56 +110,57 @@ components:
     textColor: "{colors.on-primary-light}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
-    padding: "16dp 32dp"
+    padding: "32dp 16dp"
     height: "min 72dp"
   button-secondary:
     textColor: "{colors.primary-light}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
-    padding: "16dp 24dp"
+    padding: "24dp 16dp"
     height: "min 72dp"
   card:
     backgroundColor: "{colors.surface-light}"
     rounded: "{rounded.card}"
-    padding: "28dp"
+    padding: "20dp"
   status:
-    rounded: "{rounded.control}"
-    padding: "0dp 16dp"
+    rounded: "999dp"
+    padding: "0dp 12dp"
     height: "min 36dp"
   navigation:
-    width: "112dp"
+    width: "100dp"
+    compact-width: "88dp"
     height: "min 72dp per item"
   input:
     height: "min 72dp"
 ---
 
-# AOS-Agent v6 原生视觉规范
+# AOS-Agent v11 原生视觉规范
 
 ## Overview
 
-**Creative North Star: "安静的 Android Material 车载工作台"**
+**Creative North Star: "窑瓷蓝白现代座舱"**
 
-用户指定 `.impeccable/mocks/v6/` 七页作为本轮视觉依据。界面帮助驾驶者和调试者快速读懂真实设备状态、发起对话与使用本地能力；功能和数字以实现为准。全局产品事实见 `../../mechanisms/requirements-analysis.md` 和 `../unified-ecosystem-vision.md`，七页策略另存 surface brief。
+界面帮助驾驶者和调试者快速读懂真实设备状态、发起对话与使用本地能力；功能和数字以实现为准。全局产品事实见 `../../mechanisms/requirements-analysis.md` 和 `../unified-ecosystem-vision.md`。
 
 本规范从已实现的 `ui/theme/`、共享组件和页面提取。Android 系统字体保留完整中文回退；不套用网页的展示字体要求。主题沿用手动持久化、日间默认，没有自动夜间策略。
 
 **Key Characteristics:**
 
-- 常驻 Material 导航轨，六个目的地共用装配点。
-- 蓝灰双主题、平面表面、宽松触控和清晰文字层级。
+- 常驻瓷轨导航，七个目的地共用装配点。
+- 瓷釉日间为主脸、墨蓝夜间，平面表面、宽松触控和清晰文字层级。
 - 状态文字与语义色并用，缺失能力保留原因。
 
 ## Colors
 
-主色是明确的蓝，背景和承载面以冷灰递进；完整数值见 frontmatter，来源为 `Color.kt` 与 `Theme.kt`。
+窑变钴蓝单强调：日间 `#1638A8`、夜间 `#8AB4FF`，不做大面积渐变。背景和承载面以冷蓝灰递进；完整数值见 frontmatter，来源为 `Color.kt` 与 `Theme.kt`。
 
 ### Primary
 
-日间蓝用于主要操作、用户消息和选中状态；夜间浅蓝承担相同角色，前景随主题成对切换。
+日间钴蓝用于主要操作、用户消息和选中状态；夜间浅蓝承担相同角色，前景随主题成对切换。
 
 ### Neutral
 
-背景、卡片、容器和较高容器形成低反差层次；主文本、次级文本和辅助文本分别承担结果、说明及弱信息。导航轨独立表面。终端两主题都保持深底浅字。
+背景、卡片、容器和较高容器形成低反差层次；主文本、次级文本和辅助文本分别承担结果、说明及弱信息。导航轨独立表面：日间瓷白、夜间墨蓝。终端两主题都保持深底浅字。
 
 ### Semantic states
 
@@ -166,13 +172,13 @@ components:
 
 显示和正文使用 Android sans-serif 与系统 CJK 回退；测量数据和终端使用 Android monospace。字号为 sp，支持系统字体缩放；长度和间距为 dp，不能把截图像素当原生单位。
 
-frontmatter 记录跨页面常用层级。代码还提供 headlineLarge（44/52sp）、headlineSmall（28/36sp）、titleLarge（26/34sp）、titleSmall（20/28sp）、bodyLarge（24/36sp）、导航 labelMedium（16/22sp）和区块标题（22/30sp）；不要为新页面复制一套样式。
+车机 792px 高下 display 只到 40sp、headline 到 28sp，保证双语不断尾。frontmatter 记录跨页面常用层级；不要为新页面复制一套样式。
 
 ## Layout
 
-共享导航轨常规宽度（112dp），根可用宽度小于（1100dp）时变为（96dp）。页面通常使用安全内边距（32dp），节奏来自 spacing；卡片内部留白（28dp）。
+共享导航轨常规宽度（100dp），根可用宽度小于（1150dp）时变为（88dp）。页面通常使用安全内边距（24dp）；卡片内部留白（20dp），节奏来自 spacing。
 
-设置、工程师和对话摘要按页面可用宽度及字体比例自适应：至少（1100dp）且 fontScale 不超过（1.2）才用宽屏结构；双栏各自滚动，否则纵向滚动。主按钮和输入至少（72dp），行驶返回至少（88dp）。
+设置、工程师和对话摘要按页面可用宽度及字体比例自适应：至少（1150dp）且 fontScale 不超过（1.2）才用宽屏结构；双栏各自滚动，否则纵向滚动。主按钮和输入至少（72dp），行驶返回至少（88dp）。
 
 ## Elevation & Depth
 
@@ -182,11 +188,11 @@ frontmatter 记录跨页面常用层级。代码还提供 headlineLarge（44/52s
 
 ## Shapes
 
-卡片采用柔和圆角；按钮和状态徽章采用更紧的圆角，均复用 frontmatter 对应 token。App 标志保留第一版环形灯组与上方感知弧线的布局，使用蓝底白色，并按用户要求整体放大 7.5%、加粗弧线和灯点；启动图标背景为 `#0B57D0`，弧线与全部灯点均为 `#FFFFFF`，应用内同源图形随主题 primary 着色。源文件与精确尺寸见 `../../../artwork/README.md`。
+卡片 16dp 瓷边圆角；按钮和状态徽章更紧（10dp / 全圆角胶囊），均复用 token。App 标志保留第一版环形灯组与上方感知弧线的布局，蓝底白色；启动图标背景为 `#1638A8`，弧线与全部灯点均为 `#FFFFFF`，应用内同源图形随主题 primary 着色。源文件与精确尺寸见 `../../../artwork/README.md`。
 
 ## Components
 
-- **导航与标题**：`AOSAppShell` 提供六目的地 rail、系统 Back 和选中指示；`AOSPageHeader` 统一页面标题与真实操作。
+- **导航与标题**：`AOSAppShell` 提供七目的地瓷轨、系统 Back 和选中指示；`AOSPageHeader` 统一页面标题与真实操作。
 - **卡片和数据**：`AOSCard`、`AOSMetricCard`、`AOSDataRow`、`AOSSectionHeader` 共享表面、层级和排版。
 - **按钮与输入**：主操作使用主题实底，次操作使用描边；输入保留 Material 焦点和禁用语义，附近解释缺失原因。
 - **状态**：柔和底色徽章和状态圆点均配合文字；徽章本身不是触控目标。
@@ -208,4 +214,4 @@ frontmatter 记录跨页面常用层级。代码还提供 headlineLarge（44/52s
 - **Don't** 把导航状态保留写成 Activity 重建后的会话持久化。
 - **Don't** 为设置草稿另建密钥持久化副本或 saved-state 字段。
 
-> 提取日期：2026-10-18。原生实现与浏览器示例使用不同单位；`.impeccable/design.json` 中的 HTML/CSS 仅供设计面板预览，不是 Compose 运行代码。最终验收状态见 phase6 计划。
+> 提取日期：2026-11-16。v11 窑瓷蓝白：瓷釉日间为主脸，墨蓝夜间；单钴蓝强调，无大面积渐变。旧 v6 七页原型与 phase2-5 计划已归档，不再作为依据。
