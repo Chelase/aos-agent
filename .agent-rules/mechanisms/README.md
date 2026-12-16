@@ -17,7 +17,7 @@
 - 机制文档保持简洁，聚焦机制运行链路；禁止写的内容见下方「禁止写的内容」清单。
 - 若本目录文档很多，不要全量读取或逐个文件盲找；先读本 README 索引，用关键词定位相关主题，再精读目标文档。
 - 当本目录文档数量明显变多（例如超过 12 个文件，或已经需要滚动查找）时，按业务域、子系统或能力主题拆分子目录，例如 `auth/`、`data/`、`api/`。
-- 每个子目录必须包含自己的 `README.md`，说明覆盖范围、文档清单、推荐读取顺序和上级索引中的入口。
+- 每个子目录必须包含自己的 `README.md`，说明覆盖范围、文档清单、推荐读取顺序和上级索引中的入口；拆分或移动文件必须使用 `git mv` 保留历史，同步更新**子目录 `README.md` → 本文件 → `../README.md` §6**，并校验所有跨文档相对链接与代码注释路径无死链。
 
 ## 机制文档结构（七段强制）
 
@@ -84,22 +84,18 @@
 
 ## 当前机制文档
 
-- [architecture-overview.md](./architecture-overview.md) — 系统架构总览、技术选型与模块结构
-- [requirements-analysis.md](./requirements-analysis.md) — 七大核心需求分析与实施方案
-- [risk-assessment.md](./risk-assessment.md) — 技术风险、开发风险与性能风险评估
-- [terminal-architecture.md](./terminal-architecture.md) — 终端模块架构（Termux + PTY JNI + Compose）
-- [engineer-mode-architecture.md](./engineer-mode-architecture.md) — 工程师模式调试诊断面板（含 OEM 检测 + 真车自检报告）
-- [third-party-apps.md](./third-party-apps.md) — 第三方应用管理（上传 APK / 网络搜索 / 安装）
-- [agent-capabilities.md](./agent-capabilities.md) — Agent 能力架构（工具 / 插件 / 多步推理）
-- [ui-design-system.md](./ui-design-system.md) — v11 窑瓷蓝白双主题 token、七目的地共享外壳、导航状态与中英双语机制
-- [boot-and-foreground-service.md](./boot-and-foreground-service.md) — 开机自启广播链路与前台服务保活
-- [aoc-integration.md](./aoc-integration.md) — AOC 生态接入契约（Entry 模式 HTTP 协议、身份、skill 请求回传）
-- [voice-interaction.md](./voice-interaction.md) — 语音交互机制（识别/播报/本地指令/连续对话/音频焦点/行驶遮罩）
-- [wake-word-kws.md](./wake-word-kws.md) — 离线唤醒词机制（Vosk KWS：名字→说法→受限语法、常驻服务、观测面板）
-- [release-and-update.md](./release-and-update.md) — 发布与更新机制（签名/CI/检查更新/校验后拉起安装器）
-- [website-and-pages.md](./website-and-pages.md) — 独立静态官网、版本元数据与 GitHub Pages 自动部署
-- [llm-config-cli.md](./llm-config-cli.md) — 模型服务配置 CLI（aos-llm：终端快速配置/切换供应商、非 exported 广播写通道、state.sh 读镜像）
-- [web-access.md](./web-access.md) — 联网访问机制（URL 守卫防 SSRF / WebView 无头抓取 / 搜索端点 / 能力降级）
+本目录按域拆分为 6 个子目录，每个子目录有自己的 `README.md` 与推荐读取顺序：
+
+| 子目录 | 覆盖范围 |
+|---|---|
+| [core/](./core/README.md) | 系统总览、需求与风险、Agent 能力架构 |
+| [ui/](./ui/README.md) | 主题 token、共享外壳、终端与工程师面板 |
+| [voice/](./voice/README.md) | 语音识别/播报/指令、离线唤醒 |
+| [platform/](./platform/README.md) | 开机常驻、模型配置 CLI、第三方应用 |
+| [network/](./network/README.md) | 联网抓取与 AOC 接入 |
+| [release/](./release/README.md) | 签名发版、检查更新、官网与 Pages |
+
+新增机制文档时：先归入对应子目录，再同步更新**子目录 `README.md` → 本表 → `../README.md` §6** 三处索引。
 
 
 

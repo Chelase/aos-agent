@@ -152,10 +152,10 @@ app/src/main/
 └── assets/          # 内置 Skill 与车辆属性白名单
 ```
 
-- [UI 机制](.agent-rules/mechanisms/ui-design-system.md)：页面装配、状态、主题和语言。
-- [终端机制](.agent-rules/mechanisms/terminal-architecture.md)：终端会话与 PTY。
-- [语音交互](.agent-rules/mechanisms/voice-interaction.md)与[本地唤醒](.agent-rules/mechanisms/wake-word-kws.md)。
-- [发布与更新](.agent-rules/mechanisms/release-and-update.md)：签名、更新清单与安装门控。
+- [UI 机制](.agent-rules/mechanisms/ui/ui-design-system.md)：页面装配、状态、主题和语言。
+- [终端机制](.agent-rules/mechanisms/ui/terminal-architecture.md)：终端会话与 PTY。
+- [语音交互](.agent-rules/mechanisms/voice/voice-interaction.md)与[本地唤醒](.agent-rules/mechanisms/voice/wake-word-kws.md)。
+- [发布与更新](.agent-rules/mechanisms/release/release-and-update.md)：签名、更新清单与安装门控。
 - [图标母版与来源](artwork/README.md)。
 - [官网开发与部署](site/README.md)：独立静态页面、资源来源和 Pages 工作流。
 - [Agent 协作入口](AGENTS.md)：参与代码修改前读取项目规则。

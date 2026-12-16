@@ -5,7 +5,7 @@ package com.aos.agent.core.engine
  * AOC 的 `skill_request`（二期）与单元测试消费的是同一条流。
  *
  * 契约固定：`Started → (Token | ToolCalled | ToolFinished)* → Completed | Failed`。
- * 后续只能在流上**加**事件，不能改既有语义（见 mechanisms/agent-capabilities.md 关键约束 6）。
+ * 后续只能在流上**加**事件，不能改既有语义（见 mechanisms/core/agent-capabilities.md 关键约束 6）。
  */
 sealed interface AgentEvent {
     data object Started : AgentEvent

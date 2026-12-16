@@ -56,7 +56,7 @@ import com.aos.agent.ui.theme.AOSSpacing
  * 结构沿用既有页面的范式：卡片式顶栏 + 满宽内容区 + 底部操作条，
  * 全部走既有 token，不硬编码色值与字号。
  *
- * 行驶中由宿主的驾驶遮罩整体盖住（浏览器属 parked app，见 mechanisms/web-access.md）。
+ * 行驶中由宿主的驾驶遮罩整体盖住（浏览器属 parked app，见 mechanisms/network/web-access.md）。
  */
 @Composable
 fun BrowserScreen(

@@ -47,3 +47,18 @@ git 提交信息必须同时遵守约定式提交规范（Conventional Commits�
 - 一个提交只做一件事。
 - 不要在一个提交里混入无关改动（例如修 bug 的同时重构另一个模块）。
 - 提交前用 `git diff --staged` 确认改动范围。
+
+## 6. GitHub 协作（gh）
+
+当前状态：已安装并认证（`github.com`，账号 `Chelase`，https 协议）。
+
+- 仓库：`Chelase/aos-agent`（公开），默认分支 `main`。
+- PR / Issue / CI 查看用 `gh`，不要手工点网页。
+- 查看认证状态：`gh auth status`。
+
+```powershell
+gh pr create --title "feat: xxx" --body "描述"
+gh pr list
+gh issue list
+gh run list
+```

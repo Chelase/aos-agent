@@ -11,15 +11,16 @@
 1. `.agent-rules/README.md`（规则读取链路总纲）
 2. `.agent-rules/rules/README.md` 索引，按任务定位相关规则文件再精读
 
-读取顺序、目录分层（`rules/`、`mechanisms/`、`dev-plans/`、`handoffs/`）、以及任务相关项目文档的读取时机，统一以 `.agent-rules/README.md` 为准。
+读取顺序、目录分层（`rules/`、`mechanisms/`、`dev-plans/`、`handoffs/`、`skills/`）、以及任务相关项目文档的读取时机，统一以 `.agent-rules/README.md` 为准。
 
 附加约束：
 
-- `.agent-rules/` 是本仓库项目级 Agent 规则、机制梳理、开发计划和接力摘要的真来源。
+- `.agent-rules/` 是本仓库项目级 Agent 规则、机制梳理、开发计划、接力摘要和项目技能的真来源。
 - 新的项目级 Agent 规则添加至 `.agent-rules/` 对应分层目录。
+- 任务命中 `rules/` 中「配套技能」标注时，按 `.agent-rules/skills/README.md` 索引读取对应 `SKILL.md`；未登记的技能不要自行加载，技能与规则冲突时以规则为准。
 - `CLAUDE.md` 只保留通用行为准则和规则入口摘要，不在这里重复维护整套项目规范。
 - 若桥接文件与根 `.agent-rules/` 冲突，以根 `.agent-rules/` 为准。
-- 规则优先级为：系统/宿主工具指令 > 用户要求 > 根 `.agent-rules/rules/` > 根 `.agent-rules/mechanisms/` > 本文件或其他 Agent 桥接文件 > 其他项目文档。
+- 规则优先级为：系统/宿主工具指令 > 用户要求 > 根 `.agent-rules/rules/` > 根 `.agent-rules/mechanisms/` > 根 `.agent-rules/skills/` > 本文件或其他 Agent 桥接文件 > 其他项目文档。
 
 ## 1. 写代码前先思考
 

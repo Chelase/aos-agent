@@ -1,6 +1,6 @@
 # 开发路线图
 
-> 配套机制文档：`.agent-rules/mechanisms/architecture-overview.md`、`.agent-rules/mechanisms/requirements-analysis.md`、`.agent-rules/mechanisms/engineer-mode-architecture.md`、`.agent-rules/mechanisms/agent-capabilities.md`
+> 配套机制文档：`.agent-rules/mechanisms/core/architecture-overview.md`、`.agent-rules/mechanisms/core/requirements-analysis.md`、`.agent-rules/mechanisms/ui/engineer-mode-architecture.md`、`.agent-rules/mechanisms/core/agent-capabilities.md`
 
 ## 当前阶段
 
@@ -130,14 +130,14 @@
 > 2026-09-06 决策：面板类 UI 降级，优先打通「Agent 执行 + Skill 调用 + AOC 接入」纵向切片。
 > 2026-09-14 强化：**不是 UI 优先。** 验收门闩是无头引擎 + 工具 + Skill + AOC；对话界面为可选调试层。吸收 [../docs/car-agent-ecosystem-survey.md](../docs/car-agent-ecosystem-survey.md)（FakeVehicleReader、引擎事件、只读控车分级、skill 权限/降级字段；不接 WTT / RAG / 多 Agent / HaloOS 源码）。
 
-- 计划：已交付并删除（Agent 主循环 / ToolSystem / Skill / MCP 均已落地，链路见 `../mechanisms/agent-capabilities.md`）
+- 计划：已交付并删除（Agent 主循环 / ToolSystem / Skill / MCP 均已落地，链路见 `../mechanisms/core/agent-capabilities.md`）
 - 范围（2026-09-27 改版）：本地无头 Agent 主循环、ToolSystem（含车辆 mock Reader）、Skill 机制、**MCP 工具来源接入（Step 6）**
 - **AOC 接入（原 Step 1 Entry 链路 + Step 5 双向协作）移出本期 MVP**，契约文档保留，二期实施
 - 目标形态：**轻量但强大 + 任意车机可运行**（minSdk 31；能力运行期探测降级；release 整包基线 20.8MB）
 - Batch 1 冻结部分回归本路线图：系统面板 ✅ 已完成（2026-10-02）；工程师模式最小版 / 自检报告 / 电源监听待排期
 
 > 批次外交付：UI 视觉不单独排计划，token 在 `app/src/main/java/com/aos/agent/ui/theme/`，
-> 约束见 [../mechanisms/ui-design-system.md](../mechanisms/ui-design-system.md)。
+> 约束见 [../mechanisms/ui/ui-design-system.md](../mechanisms/ui/ui-design-system.md)。
 
 
 

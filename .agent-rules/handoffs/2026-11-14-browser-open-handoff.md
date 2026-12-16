@@ -1,6 +1,6 @@
 # 2026-11-14 browser_open 落地（Phase 4）交接摘要
 
-> 相关文档：机制 [`../mechanisms/web-access.md`](../mechanisms/web-access.md)。
+> 相关文档：机制 [`../mechanisms/network/web-access.md`](../mechanisms/network/web-access.md)。
 
 ## 这一轮做了什么
 
@@ -19,7 +19,7 @@
 | 新增（测试） | `test/core/tools/BrowserOpenToolTest.kt`、`test/ui/browser/BrowserNavigatorAdapterTest.kt`、`androidTest/ui/browser/BrowserOpenTest.kt`、`androidTest/ui/browser/BrowserOpenAgentFlowTest.kt` |
 | 搬家 | `ui/browser/BrowserInput.kt` → `core/web/BrowserInput.kt`（工具层要用它解析地址栏语义） |
 | 改动 | `MainActivity.kt`、`runtime/AgentRuntime.kt`、`core/engine/PromptSections.kt`、`core/web/BrowserSessionHolder.kt`、`ui/browser/BrowserScreen.kt`、`ui/browser/BrowserViewModel.kt`、`core/tools/BrowserActTool.kt`、`core/tools/BrowserReadTool.kt`、`core/tools/WebSearchTool.kt` |
-| 文档 | `.agent-rules/mechanisms/web-access.md`、本文件 |
+| 文档 | `.agent-rules/mechanisms/network/web-access.md`、本文件 |
 
 ## 关键设计决策（改之前先看这几条）
 

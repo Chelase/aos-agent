@@ -33,7 +33,7 @@
     └─ 过 → FileProvider 授权 → ACTION_VIEW 拉起系统安装器（用户确认）
 ```
 
-详见 [`release-and-update.md`](./release-and-update.md)。
+详见 [`release-and-update.md`](../release/release-and-update.md)。
 
 ## 使用点
 
@@ -45,7 +45,7 @@
 | 要做什么 | 改哪里 | 怎么改 |
 |---|---|---|
 | 实现应用市场 | 新建 `ui/market/` + `core/appmarket/` | 全新模块，需先写机制文档并整体重写本文档 |
-| 实现网络搜索应用 | 新建搜索来源适配 | 见 [`web-access.md`](./web-access.md) 的搜索层，可复用 |
+| 实现网络搜索应用 | 新建搜索来源适配 | 见 [`web-access.md`](../network/web-access.md) 的搜索层，可复用 |
 | 复用 APK 安装能力 | `system/update/ApkInstaller.kt` | 当前绑死升级语义（官方白名单 + update.json 契约），复用前需解耦 |
 
 ## 关键约束
