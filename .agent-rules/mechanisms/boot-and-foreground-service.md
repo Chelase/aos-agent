@@ -104,6 +104,6 @@
   # 确认服务在前台
   adb shell dumpsys activity services com.aos.agent | grep -E 'isForeground|ServiceRecord'
   ```
-  仪器测试按 `dev-plans/framework-foundation-plan.md` 归档小节记录的手动路径执行。
+  仪器测试按本文件第 5 节记录的手动路径执行。
 
 > 更新时间：2026-07-26

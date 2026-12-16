@@ -2,7 +2,7 @@
 
 ## 结论
 
-aos-agent 以 AOC Entry 节点身份通过纯 HTTP JSON 协议接入 AOC 生态（注册身份、DM 双向通道、skill 请求/回传）。AOC 侧的中心 Brain 是**增量能力**：车机端有自己的本地引擎与 LLM 连接（见 `mvp-core-plan` 决策 1 与愿景原则三），AOC 协议层不再承担 aos-agent 的推理路由。对端协议事实已调研确认；aos-agent 侧接入链路为规划态（mvp-core-plan Step 1/5 落地后更新本文档为已实现）。
+aos-agent 以 AOC Entry 节点身份通过纯 HTTP JSON 协议接入 AOC 生态（注册身份、DM 双向通道、skill 请求/回传）。AOC 侧的中心 Brain 是**增量能力**：车机端有自己的本地引擎与 LLM 连接（见 `agent-capabilities.md` 与愿景原则三），AOC 协议层不再承担 aos-agent 的推理路由。对端协议事实已调研确认；aos-agent 侧接入链路为规划态（Entry 链路落地后更新本文档为已实现）。
 
 ## 涉及对象
 
@@ -55,7 +55,7 @@ capability 声明：本地 skill 列表按 AOC skill 字段（id/name/descriptio
 
 | 要做什么 | 改哪里 | 怎么改 |
 |---|---|---|
-| 接入 AOC Entry | `system/aoc/` | 按 mvp-core-plan Step 1 新建 Client + ConnectionManager |
+| 接入 AOC Entry | `system/aoc/` | 新建 Client + ConnectionManager |
 | 持久化身份/凭证 | `data/store/AocIdentityStore.kt` | DataStore 存 agent_id/secret/hub 地址 |
 | 调整 DM 分流规则 | `system/aoc/AocConnectionManager.kt` | 扩展 skill_request payload 契约字段 |
 | 二期升级执行节点 | `system/aoc/` + 对端 gRPC transport | 对齐 HandoffPackage/ResultPackage 与 task.notification 扁平 payload |

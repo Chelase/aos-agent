@@ -2,7 +2,7 @@
 
 ## 结论
 
-v11「窑瓷蓝白」原生 UI 通过共享 Compose 外壳、主题 token 与控件表达七个目的地及全屏驾驶遮罩；真实能力、语言和主题仍由现有业务机制决定。视觉真来源为 [design.md](../docs/原型/design.md) 与 [MASTER.md](../docs/原型/design-system/aosagent/MASTER.md)。旧 v6 七页原型与 phase2-6 计划已归档，不再作为依据。
+v11「窑瓷蓝白」原生 UI 通过共享 Compose 外壳、主题 token 与控件表达七个目的地及全屏驾驶遮罩；真实能力、语言和主题仍由现有业务机制决定。视觉真来源是代码：`ui/theme/` 的 `Color.kt`（色）、`Type.kt`（字）、`Dimens.kt`（尺寸）与共享组件，本文件记录其约束与链路；不再维护独立的视觉规范文档。旧 v2–v6 视觉与其计划已删除，仅存 git 历史，不得重启。
 
 ## 涉及对象
 
@@ -50,7 +50,7 @@ v11「窑瓷蓝白」原生 UI 通过共享 Compose 外壳、主题 token 与控
 
 | 要做什么 | 改哪里 | 怎么改 |
 |---|---|---|
-| 调整视觉体系 | 映射的 `design.md`、`MASTER.md` → `ui/theme/` | 先同步规范，再改 token；核对 `DesignTokensTest` 与双主题截图 |
+| 调整视觉体系 | `ui/theme/Color.kt`、`Type.kt`、`Dimens.kt` | 直接改 token 并同步本文件的约束描述；不新建第二套规范文档 |
 | 新增目的地或共用布局 | `AOSAppShell.kt` → `MainActivity.kt` → 页面 | 由唯一装配点接线，复用导航、标题与承载面，不复制业务状态 |
 | 新增语义色/控件 | `Theme.kt` / `Color.kt`、`ui/components/` | 通过 MaterialTheme/AOSTheme 下发；页面仅消费语义角色 |
 | 调整草稿和会话保留 | `SettingsDraft.kt`、`MainActivity.kt` | 区分导航保留、重建保留和持久化；密钥保持当前内存边界 |
@@ -69,8 +69,8 @@ v11「窑瓷蓝白」原生 UI 通过共享 Compose 外壳、主题 token 与控
 
 ## 维护方式
 
-- **新增**：先读映射设计规范和对应业务机制；token → 共享组件 → 页面装配；文案补齐中英；侧边栏与系统 Back 一并走查。
+- **新增**：先读本机制与 `ui/theme/` token；token → 共享组件 → 页面装配；文案补齐中英；侧边栏与系统 Back 一并走查。
 - **排查**：语言先查 `adb shell cmd locale get-app-locales com.aos.agent` 和英文资源；主题查 ThemeStore 与窗口样式；跨导航状态查 ChatConsole 是否仍组合、草稿是否由根持有；数据查 VHAL 合并与释放。
-- **验证**：运行 `:app:testDebugUnitTest`、`:app:assembleDebug` 和相关 `:app:connectedDebugAndroidTest`；在 AAOS 模拟器核对七页及遮罩、双主题、英文、字体 1.3、关闭动画、输入/滚动跨导航保留及真实禁用原因。
+- **验证**：运行 `:app:testDebugUnitTest`（`DesignTokensTest` 守护色值与尺寸）、`:app:assembleDebug` 和相关 `:app:connectedDebugAndroidTest`；在 AAOS 模拟器核对七页及遮罩、双主题、英文、字体 1.3、关闭动画、输入/滚动跨导航保留及真实禁用原因。
 
-> 更新时间：2026-11-16
+> 更新时间：2026-12-16

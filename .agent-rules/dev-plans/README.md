@@ -42,34 +42,15 @@
 
 ## 5. 当前在册
 
-- [website-plan.md](./website-plan.md) — 官网第三版落地、版本联动与 Pages 部署
+- [roadmap.md](./roadmap.md) — 三阶段开发路线图（Phase 0-3）与批次状态
 
-- [roadmap.md](./roadmap.md) — 三阶段开发路线图（Phase 0-3）
-- [mvp-core-plan.md](./mvp-core-plan.md) — 最小 MVP：Agent 执行 + Skill + AOC 接入（当前最高优先级专项）
-- [framework-foundation-plan.md](./framework-foundation-plan.md) — 批次 0：框架搭建计划
-- [basic-capabilities-plan.md](./basic-capabilities-plan.md) — 批次 1：基础功能计划
-- [core-agent-plan.md](./core-agent-plan.md) — 批次 2：核心功能计划
-- [extended-advanced-plan.md](./extended-advanced-plan.md) — 批次 3：扩展 / 复杂功能计划
-- [terminal-plan.md](./terminal-plan.md) — 终端模块专项计划（从属 Batch 2，不再作为当前优先批次单独提前执行）
-- [ui-design-system-plan.md](./ui-design-system-plan.md) — UI 设计系统落地与多语言（Batch 1 共用前置）
-- [ui-design-system-plan-phase2.md](./archived/ui-design-system-plan-phase2.md) — UI 样式重构 v2.0 琥珀仪表（已归档，被取代）
-- [ui-design-system-plan-phase3.md](./archived/ui-design-system-plan-phase3.md) — UI 样式从零重构 v3.0 竞速荧光（已归档，被取代）
-- [ui-design-system-plan-phase4.md](./archived/ui-design-system-plan-phase4.md) — UI 样式 v4.0 深空蓝白暗色单主题（已归档，被取代）
-- [ui-design-system-plan-phase5.md](./archived/ui-design-system-plan-phase5.md) — UI v5.0 双主题基础（已归档，被取代）
-- [ui-design-system-plan-phase6.md](./archived/ui-design-system-plan-phase6.md) — v6 七页原型原生落地（已被 v11 窑瓷蓝白取代，已归档）
-- [voice-interaction-plan.md](./voice-interaction-plan.md) — 语音交互：ASR/TTS/语音指令（Phase A **已交付 2026-10-02**）+ 连续对话/离线唤醒（Phase B）+ 车机深度（Phase C），驾驶场景优先
+> 已完成的批次 / 专项计划已删除：稳定事实已沉淀到 `../mechanisms/`，需要复盘看 git 历史。
+> UI 视觉不单独排计划：约束见 `../mechanisms/ui-design-system.md`，token 见 `ui/theme/`。
 
 ### 子目录
 
-- [batch1/](./batch1/README.md) — Batch 1 各 Step 拆解出的子计划（父计划为复杂功能，禁止直接实现）
-- [mvp/](./mvp/README.md) — MVP 专项各 Step 拆解出的子计划（父计划为 [mvp-core-plan.md](./mvp-core-plan.md)）
-- [voice/](./voice/README.md) — 语音 Phase B 子计划：连续对话回路 / Vosk 离线唤醒 / 驾驶遮罩 / 唤醒调试面板
-- [release-update-plan.md](./release-update-plan.md) — 发布与更新：签名 + CI + 检查更新 + 下载安装（真机交付前置）
-- [llm-config-cli-plan.md](./llm-config-cli-plan.md) — LLM 配置 CLI（aos-llm）：装车现场快速配置/切换模型服务
-- [agent-harness-plan.md](./agent-harness-plan.md) — Agent harness 层：提示分节 / 审批通道 / 会话工具轨迹 / shell 输出后处理（H1–H4）
-- [real-car-readonly-probe-plan.md](./real-car-readonly-probe-plan.md) — 实车只读数据挖取：47 条测量（A–G 组），结论只认原始输出
-- [web-access-plan.md](./web-access-plan.md) — 联网搜索与网页抓取（web_search / web_fetch，WebView 无头化，Lightpanda 不可上车的结论）
+（当前无）
 
 ## 6. 已归档
 
-> 初始化时为空。归档后从"当前在册"移到此处。
+> 当前为空。归档后从"当前在册"移到此处，并在文档末尾保留 `## 归档` 小节。

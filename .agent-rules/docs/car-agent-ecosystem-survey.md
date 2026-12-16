@@ -1,7 +1,7 @@
 # 车载 Agent / 星环 OS 调研（car-agent / caragent / 座舱形态 / HaloOS）
 
 > 采集日期：2026-09-14。来源：GitHub 公开仓库、知乎专栏原文、Gitee HaloOS 文档。
-> 性质：外部参考资料，不构成规则或机制；结论服务于 mvp-core-plan 的「抄思路不抄代码」决策。
+> 性质：外部参考资料，不构成规则或机制；结论服务于 MVP 专项的「抄思路不抄代码」决策。
 > 原文存档：`docs/参考文档/zhuanlan.zhihu.com/car-intelligence-agent/`（baoyu-url-to-markdown 拉取）。
 
 ## 一句话结论
@@ -35,7 +35,7 @@
 
 可借鉴（思路）：
 
-1. **按类别注册工具、Skill 只加载子集**——直接对应 mvp-core-plan Step 4：`skill.json` 声明 `tools`，`SkillRegistry` 从 `ToolSystem` 取子集注入引擎。
+1. **按类别注册工具、Skill 只加载子集**——已落地为 `SkillRegistry`：`skill.json` 声明 `tools`，从 `ToolSystem` 取子集注入引擎。
 2. **意图分类失败回退通用对话**——对应 Step 4「未命中 skill 时退回通用对话不报错」。
 3. **旁路记忆提取失败不阻断主循环**——MVP 不做长期记忆；若以后做，必须异步且可失败。
 
@@ -82,7 +82,7 @@
 
 ## 对 MVP 的具体吸收（按 Step）
 
-已于 2026-09-14 写入 [../dev-plans/mvp-core-plan.md](../dev-plans/mvp-core-plan.md)（无头优先，未开工）。下表是计划内增量对照：
+已于 2026-09-14 纳入 MVP 专项（已交付）。下表是当时的增量对照：
 
 | Step | 吸收 | 来源 | 明确不做 |
 |---|---|---|---|
@@ -97,6 +97,6 @@
 1. **不 fork 两个 GitHub 仓库**：无 License、Python/LangChain、模拟车而非 AAOS，fork 零收益。
 2. **不集成 HaloOS 源码**：层位错误；Apache-2.0 也改变不了「MCU 内核 vs 座舱 App」。
 3. **不引入 WTT**：AOC 已占据该生态位；再引入会分裂身份与协议。
-4. **加速 MVP 的三件最小实事**（已写入 mvp-core-plan，尚未开工）：① `FakeVehicleReader`；② 工具/Skill 事件流（无头 + AOC 回传共用）；③ skill.json 补权限与降级字段，控制类工具本期不上。对话 UI 不是这三件之一。
+4. **加速 MVP 的三件最小实事**（MVP 已交付）：① `FakeVehicleReader`；② 工具/Skill 事件流（无头 + AOC 回传共用）；③ skill.json 补权限与降级字段，控制类工具本期不上。对话 UI 不是这三件之一。
 
 > 更新时间：2026-09-14

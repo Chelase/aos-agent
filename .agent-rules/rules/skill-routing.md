@@ -16,7 +16,7 @@
 
 - 栈一律显式指定 `--stack jetpack-compose`。脚本默认值是 `html-tailwind`，忘了写就会拿到 Tailwind 建议。
 - 脚本入口 `python .agents/skills/ui-ux-pro-max/scripts/search.py`（本机已验证 Python 3.14 可跑，`jetpack-compose` 库有数据）。
-- 已有设计系统位置：`.agent-rules/docs/原型/design-system/aosagent/`（`MASTER.md` + `pages/`，`pages/` 为页面级覆盖，当前为空）。要延续既有风格先读它，不要另起炉灶。
+- 已有设计系统：`app/src/main/java/com/aos/agent/ui/theme/`（Color / Type / Dimens）+ `ui/components/`，约束见 `../mechanisms/ui-design-system.md`。要延续既有风格先读这两处，不要另起炉灶，也不要新建独立设计规范文档。
 
 ## 2. 禁止让技能生成第二套真来源
 
@@ -25,7 +25,7 @@
 | 技能想要的 | 本仓库的真来源 |
 |---|---|
 | PRODUCT.md（产品与用户） | `../mechanisms/requirements-analysis.md`、`../docs/unified-ecosystem-vision.md` |
-| DESIGN.md（视觉世界） | `.agent-rules/docs/原型/design-system/aosagent/MASTER.md`、`.agent-rules/docs/原型/design.md`、`../mechanisms/ui-design-system.md` |
+| DESIGN.md（视觉世界） | `../mechanisms/ui-design-system.md`、`app/src/main/java/com/aos/agent/ui/theme/`、`ui/components/` |
 | CONTEXT.md（领域词表） | `../mechanisms/` 各文档中的对象与字段命名 |
 | ADR（架构决策记录） | 决策写进 `../dev-plans/`，稳定事实写进 `../mechanisms/` |
 

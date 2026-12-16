@@ -21,7 +21,7 @@
 | 风险 | 概率 | 影响 | 缓解措施 |
 |---|---|---|---|
 | Automotive 模拟器不支持某些 Car API | 高 | 中 | 尽量使用标准 API，备注兼容方案 |
-| **量产车不给普通 app 车控权限**：AOSP `CONTROL_*`、`CAR_TIRES` 等是 signature&#124;privileged，普通可安装 APK 拿不到 | 高（已查证 CarToolForge manifest 与 AOSP 分级） | 高（控车写能力对"任意车机"这一目标基本不可得） | 本期只做读；写控车一律前置到系统级预装 + OEM 授权（Batch 3）；权限清单必须在真机逐字段实测，见 `../dev-plans/mvp/step3-toolsystem-plan.md` §1 |
+| **量产车不给普通 app 车控权限**：AOSP `CONTROL_*`、`CAR_TIRES` 等是 signature&#124;privileged，普通可安装 APK 拿不到 | 高（已查证 CarToolForge manifest 与 AOSP 分级） | 高（控车写能力对"任意车机"这一目标基本不可得） | 本期只做读；写控车一律前置到系统级预装 + OEM 授权（Batch 3）；权限清单必须在真机逐字段实测，见 `agent-capabilities.md` 的工具权限分级 |
 | **dangerous 级读权限在车机上可能无法授予**：量产车机常无手机端那套运行时授权弹窗，用户点不到"允许" | 中 | 高（车速/电量等核心车况在真车上读不到） | 探测 + 结构化降级；备选：只依赖 normal 级字段（CAR_INFO / CAR_POWERTRAIN / CAR_EXTERIOR_ENVIRONMENT）；真机实测前先不假设可读 |
 | **存量车机 API 版本低**：AAOS 跟随 AOSP 版本，车队大量停在 Android 12/13 | 高 | 中（AppFunctions(36)、per-app locale(33)、specialUse(34) 等全部不可假定） | minSdk 已降到 31；一律走能力探测降级（`architecture-overview.md` 关键约束 6） |
 | **部分目标车机根本不是 AAOS**：国内主流 OEM 自研座舱 OS 多为 Android 衍生，不保证有 `android.car` | 中 | 高（车辆工具整体不可用） | `android.car` 以 compileOnly 引入，运行期探测；无 Car API 时车辆工具整体降级，Agent 与 AOC 仍可用 |

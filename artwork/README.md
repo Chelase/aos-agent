@@ -14,6 +14,6 @@
 
 PNG 再导出：在仓库根运行 `magick -background none artwork/aos-agent-icon.svg artwork/aos-agent-icon.png`。SVG 的圆角背景用于预览，launcher 的最终外轮廓由平台 mask 决定。主体使用 108dp 坐标系，SVG 与三份 Android vector 使用相同路径和中心缩放；实际弧线宽度约 2.322dp，主体仍在中心直径 66dp 安全区。修改品牌图形时同步 SVG、foreground、monochrome 和 brand_mark，并重导出 PNG；实际 UI 不依赖 PNG。
 
-视觉 token 与适配约束见 [视觉规范](../.agent-rules/docs/原型/design.md)。
+视觉 token 与适配约束见 [UI 机制](../.agent-rules/mechanisms/ui-design-system.md)，色值/尺寸以 `app/src/main/java/com/aos/agent/ui/theme/` 为准。
 
 设计过程与首版存档见 [图标方案记录](concepts/2026-10-18-blue-white/README.md)：`00` 为首版深色矢量，`05` 为白底蓝色尝试，`06` 为蓝底白色基础版，`07` 为已接入的放大加粗版；`01`—`04` 为 imagegen 生成的未采用候选，完整提示词随图留存。

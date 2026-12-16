@@ -19,12 +19,12 @@
 
 ## 批次划分总览
 
-| 批次 | 优先级 | 目标 | 对应计划 |
+| 批次 | 优先级 | 目标 | 状态 |
 |---|---|---|---|
-| Batch 0 | P0 | 跑通 AAOS 基础骨架与工程结构 | [framework-foundation-plan.md](./framework-foundation-plan.md) |
-| Batch 1 | P0 | 建立最小可用基础功能闭环 | [basic-capabilities-plan.md](./basic-capabilities-plan.md) |
-| Batch 2 | P1 | 形成真正可用的车载 Agent 核心体验 | [core-agent-plan.md](./core-agent-plan.md) |
-| Batch 3 | P2 | 完成扩展能力、复杂能力与系统级深化 | [extended-advanced-plan.md](./extended-advanced-plan.md) |
+| Batch 0 | P0 | 跑通 AAOS 基础骨架与工程结构 | 已交付 |
+| Batch 1 | P0 | 建立最小可用基础功能闭环 | 已交付 |
+| Batch 2 | P1 | 形成真正可用的车载 Agent 核心体验 | 进行中 |
+| Batch 3 | P2 | 完成扩展能力、复杂能力与系统级深化 | 待开始 |
 
 ---
 
@@ -130,14 +130,14 @@
 > 2026-09-06 决策：面板类 UI 降级，优先打通「Agent 执行 + Skill 调用 + AOC 接入」纵向切片。
 > 2026-09-14 强化：**不是 UI 优先。** 验收门闩是无头引擎 + 工具 + Skill + AOC；对话界面为可选调试层。吸收 [../docs/car-agent-ecosystem-survey.md](../docs/car-agent-ecosystem-survey.md)（FakeVehicleReader、引擎事件、只读控车分级、skill 权限/降级字段；不接 WTT / RAG / 多 Agent / HaloOS 源码）。
 
-- 计划：[mvp-core-plan.md](./mvp-core-plan.md)
+- 计划：已交付并删除（Agent 主循环 / ToolSystem / Skill / MCP 均已落地，链路见 `../mechanisms/agent-capabilities.md`）
 - 范围（2026-09-27 改版）：本地无头 Agent 主循环、ToolSystem（含车辆 mock Reader）、Skill 机制、**MCP 工具来源接入（Step 6）**
 - **AOC 接入（原 Step 1 Entry 链路 + Step 5 双向协作）移出本期 MVP**，契约文档保留，二期实施
 - 目标形态：**轻量但强大 + 任意车机可运行**（minSdk 31；能力运行期探测降级；release 整包基线 20.8MB）
 - Batch 1 冻结部分回归本路线图：系统面板 ✅ 已完成（2026-10-02）；工程师模式最小版 / 自检报告 / 电源监听待排期
 
-> 批次外交付：[ui-design-system-plan.md](./ui-design-system-plan.md) 是 Batch 1 各 Step 的共用前置
-> （设计 token、共享组件库、中英双语基建），不占用 Batch 1 的 Step 编号。
+> 批次外交付：UI 视觉不单独排计划，token 在 `app/src/main/java/com/aos/agent/ui/theme/`，
+> 约束见 [../mechanisms/ui-design-system.md](../mechanisms/ui-design-system.md)。
 
 
 
