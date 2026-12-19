@@ -1,14 +1,14 @@
 # AGENTS.md
 
-本文件是 Codex 和其他 Agent 的桥接入口，不重复维护完整规则。
+本文件是 Codex 和其他 Agent 的桥接入口，完整规则在根 `.agent-rules/`。
 
-在本项目开始分析、编辑、测试、评审或提交准备之前，必须先读取：
+开始任务前先读 `.agent-rules/README.md`，再按任务需要打开相关索引与文档即可，不需要全量预读：
 
-1. `.agent-rules/README.md`
-2. `.agent-rules/` 下实际存在的全部项目规则、机制文档，以及规则中登记的配套技能
-3. 与任务相关的项目文档
-
-项目级规则统一维护在根 `.agent-rules/`。
+- 执行约束：`.agent-rules/rules/README.md`
+- 机制/架构事实：`.agent-rules/mechanisms/README.md`
+- 开发计划：`.agent-rules/dev-plans/README.md`
+- 续接会话：`.agent-rules/handoffs/README.md`
+- 项目技能：`.agent-rules/skills/README.md`
 
 规则优先级：
 
@@ -16,6 +16,6 @@
 2. 用户当前明确提出的要求。
 3. 根 `.agent-rules/rules/` 下的项目规则。
 4. 根 `.agent-rules/mechanisms/` 下的稳定机制文档。
-5. 根 `.agent-rules/skills/` 下的项目技能操作步骤（与规则或机制冲突时，以规则和机制为准）。
-6. 本文件或其他 Agent 桥接文件中的摘要说明。
+5. 根 `.agent-rules/skills/` 下的项目技能。
+6. 本文件或其他 Agent 桥接文件。
 7. 其他项目文档。

@@ -11,4 +11,4 @@
 | [risk-assessment.md](./risk-assessment.md) | 技术风险、开发风险与性能风险评估 |
 | [agent-capabilities.md](./agent-capabilities.md) | Agent 能力架构：无头引擎、工具系统、Skill、MCP 与能力降级 |
 
-新增文档仍按 [../README.md](../README.md) 的七段强制结构编写，并同步本表与上级索引。
+新增文档可参考 [../README.md](../README.md) 的推荐七段结构编写，并顺手同步本表与上级索引。
