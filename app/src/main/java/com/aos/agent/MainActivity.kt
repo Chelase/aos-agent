@@ -171,7 +171,7 @@ class MainActivity : ComponentActivity() {
                 onCapture = {
                     val result = ScreenCapture(this@MainActivity).capture()
                     val message = result.fold(
-                        onSuccess = { getString(R.string.capture_saved, it.name) },
+                        onSuccess = { getString(R.string.capture_saved, it.absolutePath) },
                         onFailure = { getString(R.string.capture_failed, it.message ?: "unknown") },
                     )
                     Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
