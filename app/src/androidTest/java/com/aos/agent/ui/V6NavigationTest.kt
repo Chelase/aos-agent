@@ -36,13 +36,12 @@ class V6NavigationTest {
             .putExtra(MainActivity.EXTRA_PREVIEW_DRIVE_RESTRICTED, restricted))
     }
 
-    @Test fun railNavigatesSixDestinationsAndSystemBackReturnsHome() {
+    @Test fun railNavigatesFiveDestinationsAndSystemBackReturnsHome() {
         launch().use { scenario ->
             compose.onNodeWithText("AOSAgent").assertIsDisplayed()
             capture("home")
             listOf(
                 Triple(R.string.action_chat, R.string.chat_empty_title, "chat"),
-                Triple(R.string.action_terminal, R.string.terminal_subtitle, "terminal"),
                 Triple(R.string.nav_panel, R.string.panel_title, "panel"),
                 Triple(R.string.action_settings, R.string.settings_capabilities, "settings"),
                 Triple(R.string.nav_engineer, R.string.engineer_title, "engineer"),
@@ -62,7 +61,7 @@ class V6NavigationTest {
 
     @Test fun drivingDisablesTechnicalEntriesAndCoversChatUntilReturningHome() {
         launch(restricted = true).use {
-            compose.onAllNodesWithText("终端").assertAll(isNotEnabled())
+            compose.onAllNodesWithText("终端").assertCountEquals(0)
             compose.onNodeWithText("工程").assertIsNotEnabled()
             compose.onAllNodesWithText("对话").onFirst().performClick()
             compose.onNodeWithText("行驶中 · 只用语音").assertIsDisplayed()

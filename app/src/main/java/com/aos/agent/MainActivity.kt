@@ -75,7 +75,6 @@ import com.aos.agent.system.voice.AndroidSpeechTranscriber
 import com.aos.agent.system.voice.AndroidVoiceFocus
 import com.aos.agent.system.voice.WakeModelInstaller
 import com.aos.agent.system.voice.WakeModelState
-import com.aos.agent.terminal.TerminalViewModel
 import com.aos.agent.ui.browser.BrowserScreen
 import com.aos.agent.ui.browser.BrowserViewModel
 import com.aos.agent.ui.engineer.EngineerModeScreen
@@ -86,7 +85,6 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import com.aos.agent.ui.home.HomeScreen
 import com.aos.agent.ui.systempanel.SystemPanelScreen
-import com.aos.agent.ui.terminal.TerminalScreen
 import com.aos.agent.ui.theme.AOSAgentTheme
 import com.aos.agent.ui.voice.DriveVoiceMask
 import com.aos.agent.ui.voice.VoiceController
@@ -125,8 +123,6 @@ class MainActivity : ComponentActivity() {
         // 首启语言兜底在 AOSAgentApplication 完成，此处只负责切换入口。
         val localeController = AppLocaleController(localeStoreFor(this))
         val systemInfoProvider = SystemInfoProvider(AndroidSystemInfoReader(this))
-        // 终端会话挂 ViewModel：语言/主题切换重建 Activity 后 shell 不掉
-        val terminalViewModel = ViewModelProvider(this)[TerminalViewModel::class.java]
         // 浏览器会话同样挂 ViewModel：重建 Activity 时 WebView 不重复创建、页面不丢
         val browserViewModel = ViewModelProvider(this)[BrowserViewModel::class.java]
 
@@ -150,7 +146,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             AOSAgentApp(
                 systemInfoProvider = systemInfoProvider,
-                terminalViewModel = terminalViewModel,
                 browserViewModel = browserViewModel,
                 voiceController = voiceController,
                 voiceSettingsStore = voiceSettingsStore,
@@ -207,7 +202,6 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AOSAgentApp(
     systemInfoProvider: SystemInfoProvider,
-    terminalViewModel: TerminalViewModel,
     browserViewModel: BrowserViewModel,
     voiceController: VoiceController,
     voiceSettingsStore: VoiceSettingsStore,
@@ -331,7 +325,6 @@ private fun AOSAgentApp(
                                     driveStateKnown = driveStateKnown,
                                     onEngineerModeClick = { destination = Destination.Engineer },
                                     onChatClick = { destination = Destination.Chat },
-                                    onTerminalClick = { destination = Destination.Terminal },
                                     onSystemPanelClick = { destination = Destination.SystemPanel },
                                     onSettingsClick = { destination = Destination.Settings },
                                     onLanguageToggle = onLanguageToggle,
@@ -340,10 +333,6 @@ private fun AOSAgentApp(
                                     systemInfo = systemInfo,
                                     wakePhrases = WakeWordPhrases.build(voiceSettings.agentName, voiceSettings.wakeVariants),
                                     driveDiagnostics = driveDiagnostics,
-                                    onBackClick = { destination = Destination.Home },
-                                )
-                                Destination.Terminal -> TerminalScreen(
-                                    viewModel = terminalViewModel,
                                     onBackClick = { destination = Destination.Home },
                                 )
                                 Destination.Browser -> BrowserScreen(

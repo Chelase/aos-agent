@@ -9,7 +9,7 @@ UI 侧用 Compose 逐行 `Text` 渲染等宽字符网格。Phase 1 已于 2026-1
 
 | 层 | 文件/模块 | 角色 |
 |---|---|---|
-| UI | `ui/terminal/TerminalScreen.kt` | 终端页：顶栏 + 画布 + InputBar（Tab/Ctrl+C/Esc/发送）+ 结束态卡片 |
+| UI | （已移除）`TerminalScreen.kt` | 2026-12 起终端不再对人类开放：导航栏、首页卡片、页面路由均已移除；画布与 ViewModel 暂留，供 Agent 内部能力复用 |
 | UI | `ui/terminal/TerminalCanvas.kt` | Compose 渲染：逐行 `Text` + Canvas 光标；拖拽翻回滚；主题色注入仿真调色板 |
 | Core | `terminal/TerminalViewModel.kt` | `AndroidViewModel`，`StateFlow<TerminalUiState>`（Starting/Running/Exited）+ `frameTick`；实现 `TerminalSessionClient` |
 | Core | `terminal/*.java`（14 文件） | Termux 仿真与 I/O：`TerminalSession`、`TerminalEmulator`、`TerminalBuffer`、`TerminalRow`、`ByteQueue`、`WcWidth`、`KeyHandler`、`TextStyle`、`TerminalColors`、`TerminalColorScheme`、`TerminalOutput`、`TerminalSessionClient`、`JNI`、`Logger` |
@@ -19,7 +19,7 @@ UI 侧用 Compose 逐行 `Text` 渲染等宽字符网格。Phase 1 已于 2026-1
 ## 运行链路
 
 ```
-TerminalScreen ← TerminalViewModel ← TerminalSession ← JNI(libpty.so) → /system/bin/sh
+（无人工界面）TerminalViewModel ← TerminalSession ← JNI(libpty.so) → /system/bin/sh
      │                                      │           (ptmx/fork/exec)
      └── TerminalEmulator (Termux Java) ←────┘
 ```

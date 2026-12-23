@@ -31,7 +31,7 @@ v11「窑瓷蓝白」原生 UI 通过共享 Compose 外壳、主题 token 与控
       │   │   └─ 仅 Chat 可见时渲染 ChatScreen（输入/滚动按目的地保存）
       │   ├─ Home/SystemPanel → rememberSystemSnapshot
       │   │   └─ collect + VHAL 电量 → 5s 刷新；离页释放连接/定时任务
-      │   └─ TerminalScreen → Activity 作用域 TerminalViewModel → PTY
+      │   └─ （终端页已移除，仅 Agent 内部使用）
       └─ 受限且非首页 → DriveVoiceMask 覆盖全壳 → 语音/返回首页
 [偏好操作] 语言 → LocaleManager / 主题 → ThemeStore → Activity 重建
 ```

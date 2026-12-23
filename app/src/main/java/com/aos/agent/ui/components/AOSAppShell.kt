@@ -34,7 +34,6 @@ enum class AOSDestination(@param:StringRes val label: Int, val icon: Int) {
     Home(R.string.nav_home, R.drawable.ic_nav_home),
     Chat(R.string.action_chat, R.drawable.ic_nav_chat),
     Browser(R.string.nav_browser, R.drawable.ic_nav_browser),
-    Terminal(R.string.action_terminal, R.drawable.ic_nav_terminal),
     SystemPanel(R.string.nav_panel, R.drawable.ic_nav_panel),
     Settings(R.string.action_settings, R.drawable.ic_nav_settings),
     Engineer(R.string.nav_engineer, R.drawable.ic_nav_engineer),
@@ -151,7 +150,7 @@ private fun MastItem(
     restricted: Boolean,
     onNavigate: (AOSDestination) -> Unit,
 ) {
-    val enabled = !restricted || item !in listOf(AOSDestination.Terminal, AOSDestination.Engineer)
+    val enabled = !restricted || item != AOSDestination.Engineer
     val isSelected = item == selected
     val onRail = MaterialTheme.colorScheme.onPrimary
     val iconTint = when {

@@ -36,7 +36,6 @@ fun HomeScreen(
     driveStateKnown: Boolean = true,
     onEngineerModeClick: () -> Unit,
     onChatClick: () -> Unit,
-    onTerminalClick: () -> Unit,
     onSystemPanelClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onLanguageToggle: () -> Unit,
@@ -52,7 +51,6 @@ fun HomeScreen(
         else -> R.string.status_drive_mode_parked
     })
     val ready = stringResource(R.string.badge_ready)
-    val restricted = stringResource(R.string.drive_entry_unavailable)
     val networkLabel = AOSLabels.networkLabel(info.networkTransport)
     val batteryLabel = info.battery.levelPercent?.let { "$it%" }
         ?: stringResource(R.string.value_unavailable)
@@ -95,14 +93,9 @@ fun HomeScreen(
                 Column(mod.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AOSSpacing.md)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(AOSSpacing.md)) {
                         HomeTile(stringResource(R.string.action_chat), ready, true, onChatClick, Modifier.weight(1f))
-                        HomeTile(
-                            stringResource(R.string.action_terminal),
-                            if (driveRestricted) restricted else ready,
-                            !driveRestricted, onTerminalClick, Modifier.weight(1f),
-                        )
+                        HomeTile(stringResource(R.string.action_system_panel), ready, true, onSystemPanelClick, Modifier.weight(1f))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(AOSSpacing.md)) {
-                        HomeTile(stringResource(R.string.action_system_panel), ready, true, onSystemPanelClick, Modifier.weight(1f))
                         HomeTile(
                             stringResource(R.string.home_voice),
                             if (voiceState.usable) ready else stringResource(voiceState.blockedReasonRes ?: R.string.voice_err_no_service),
