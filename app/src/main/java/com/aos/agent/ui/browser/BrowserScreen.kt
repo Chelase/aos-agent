@@ -1,5 +1,6 @@
 package com.aos.agent.ui.browser
 
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.compose.foundation.background
@@ -32,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -235,6 +237,7 @@ private fun BrowserBody(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .clipToBounds()
                 .background(androidx.compose.ui.graphics.Color.Black),
         ) {
             val webView = ready.webView
@@ -355,6 +358,9 @@ private fun WebViewPane(webView: WebView) {
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT,
                 )
+                // 车机上 WebView 的绘制会忽略裁剪、把整个窗口涂白（导航栏/标题/地址栏都被盖住）。
+                // 硬件离屏层让它只能画在自己的边界内。
+                setLayerType(View.LAYER_TYPE_HARDWARE, null)
             }
         },
     )
