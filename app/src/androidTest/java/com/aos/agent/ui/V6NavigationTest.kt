@@ -36,13 +36,12 @@ class V6NavigationTest {
             .putExtra(MainActivity.EXTRA_PREVIEW_DRIVE_RESTRICTED, restricted))
     }
 
-    @Test fun railNavigatesFiveDestinationsAndSystemBackReturnsHome() {
+    @Test fun railNavigatesFourDestinationsAndSystemBackReturnsHome() {
         launch().use { scenario ->
             compose.onNodeWithText("AOSAgent").assertIsDisplayed()
             capture("home")
             listOf(
                 Triple(R.string.action_chat, R.string.chat_empty_title, "chat"),
-                Triple(R.string.nav_panel, R.string.panel_title, "panel"),
                 Triple(R.string.action_settings, R.string.settings_capabilities, "settings"),
                 Triple(R.string.nav_engineer, R.string.engineer_title, "engineer"),
             ).forEach { (labelRes, expectedRes, name) ->
@@ -80,7 +79,7 @@ class V6NavigationTest {
             compose.onNodeWithText("unsaved-model-draft").performScrollTo().assertIsDisplayed()
             compose.onAllNodesWithText("对话").onFirst().performClick()
             compose.onNode(hasSetTextAction()).performTextInput("unsent-chat-draft")
-            compose.onNodeWithText("面板").performClick()
+            compose.onNodeWithText("首页").performClick()
             compose.onAllNodesWithText("对话").onFirst().performClick()
             compose.onNodeWithText("unsent-chat-draft").assertIsDisplayed()
         }

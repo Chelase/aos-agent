@@ -84,7 +84,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import com.aos.agent.ui.home.HomeScreen
-import com.aos.agent.ui.systempanel.SystemPanelScreen
 import com.aos.agent.ui.theme.AOSAgentTheme
 import com.aos.agent.ui.voice.DriveVoiceMask
 import com.aos.agent.ui.voice.VoiceController
@@ -325,7 +324,6 @@ private fun AOSAgentApp(
                                     driveStateKnown = driveStateKnown,
                                     onEngineerModeClick = { destination = Destination.Engineer },
                                     onChatClick = { destination = Destination.Chat },
-                                    onSystemPanelClick = { destination = Destination.SystemPanel },
                                     onSettingsClick = { destination = Destination.Settings },
                                     onLanguageToggle = onLanguageToggle,
                                 )
@@ -346,10 +344,6 @@ private fun AOSAgentApp(
                                         returnDestination = null
                                         destination = back
                                     },
-                                )
-                                Destination.SystemPanel -> SystemPanelScreen(
-                                    provider = systemInfoProvider,
-                                    onBackClick = { destination = Destination.Home },
                                 )
                                 Destination.Settings -> SettingsHost(
                                     draft = settingsDraft,

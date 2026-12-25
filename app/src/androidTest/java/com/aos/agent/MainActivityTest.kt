@@ -12,7 +12,7 @@ class MainActivityTest {
         composeRule.onNodeWithText("AOSAgent").assertIsDisplayed()
         composeRule.onNodeWithText("首页").assertIsDisplayed()
         composeRule.onNodeWithText("工程").assertIsDisplayed()
-        composeRule.onNodeWithText("面板").assertIsDisplayed()
+        composeRule.onNodeWithText("设置").assertIsDisplayed()
     }
 
     @Test fun homeScreen_defaultsToChineseAndShowsRealDevice() {

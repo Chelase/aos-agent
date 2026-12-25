@@ -17,7 +17,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import com.aos.agent.R
+import com.aos.agent.core.tools.DegradeStatus
 import com.aos.agent.system.SystemInfo
 import com.aos.agent.system.SystemInfoProvider
 import com.aos.agent.ui.components.*
@@ -25,7 +27,7 @@ import com.aos.agent.ui.theme.*
 import com.aos.agent.ui.voice.VoiceUiState
 import com.aos.agent.ui.state.rememberSystemSnapshot
 
-/** v12 首页：左座舱主舱（窑蓝整块）+ 右快捷方格 + 车辆横带。不再用横幅 + 指标卡 + 双栏列表。 */
+/** v12 首页：左座舱主舱（窑蓝整块）+ 车辆与设备，右快捷方格 + 系统状态一览（合并原系统面板）。 */
 @Composable
 fun HomeScreen(
     systemInfo: SystemInfo,
@@ -36,7 +38,6 @@ fun HomeScreen(
     driveStateKnown: Boolean = true,
     onEngineerModeClick: () -> Unit,
     onChatClick: () -> Unit,
-    onSystemPanelClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onLanguageToggle: () -> Unit,
     provider: SystemInfoProvider? = null,
@@ -54,6 +55,7 @@ fun HomeScreen(
     val networkLabel = AOSLabels.networkLabel(info.networkTransport)
     val batteryLabel = info.battery.levelPercent?.let { "$it%" }
         ?: stringResource(R.string.value_unavailable)
+    val batteryDetailLabel = batteryLevelLabel(info.battery.levelPercent, snapshot?.batteryStatus)
 
     Column(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
@@ -90,18 +92,68 @@ fun HomeScreen(
                 )
             }
             val grid: @Composable (Modifier) -> Unit = { mod ->
-                Column(mod.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AOSSpacing.md)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(AOSSpacing.md)) {
-                        HomeTile(stringResource(R.string.action_chat), ready, true, onChatClick, Modifier.weight(1f))
-                        HomeTile(stringResource(R.string.action_system_panel), ready, true, onSystemPanelClick, Modifier.weight(1f))
+                Row(mod.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AOSSpacing.md)) {
+                    HomeTile(stringResource(R.string.action_chat), ready, true, onChatClick, Modifier.weight(1f))
+                    HomeTile(
+                        stringResource(R.string.home_voice),
+                        if (voiceState.usable) ready else stringResource(voiceState.blockedReasonRes ?: R.string.voice_err_no_service),
+                        voiceState.usable, onChatClick, Modifier.weight(1f),
+                    )
+                }
+            }
+            val statusPanel: @Composable (Modifier) -> Unit = { mod ->
+                AOSCard(mod) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AOSSpacing.md),
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AOSSpacing.xs)) {
+                            AOSSectionTitle(
+                                overline = stringResource(R.string.section_system),
+                                title = stringResource(R.string.home_at_a_glance),
+                            )
+                            snapshot?.let {
+                                Text(
+                                    text = stringResource(R.string.panel_updated_at, it.updatedAt),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        if (snapshot != null) {
+                            AOSSecondaryButton(
+                                text = stringResource(R.string.panel_action_refresh),
+                                onClick = snapshot::refresh,
+                            )
+                        }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(AOSSpacing.md)) {
-                        HomeTile(
-                            stringResource(R.string.home_voice),
-                            if (voiceState.usable) ready else stringResource(voiceState.blockedReasonRes ?: R.string.voice_err_no_service),
-                            voiceState.usable, onChatClick, Modifier.weight(1f),
-                        )
-                    }
+                    Spacer(Modifier.height(AOSSpacing.md))
+                    AOSSectionHeader(stringResource(R.string.section_power))
+                    Spacer(Modifier.height(AOSSpacing.xs))
+                    AOSDataRow(stringResource(R.string.label_battery_level), batteryDetailLabel)
+                    AOSRowDivider()
+                    AOSDataRow(
+                        stringResource(R.string.label_battery_state),
+                        AOSLabels.batteryStateLabel(info.battery),
+                    )
+                    Spacer(Modifier.height(AOSSpacing.md))
+                    AOSSectionHeader(stringResource(R.string.section_network))
+                    Spacer(Modifier.height(AOSSpacing.xs))
+                    AOSDataRow(stringResource(R.string.label_network), networkLabel)
+                    Spacer(Modifier.height(AOSSpacing.md))
+                    AOSSectionHeader(stringResource(R.string.section_platform))
+                    Spacer(Modifier.height(AOSSpacing.xs))
+                    AOSDataRow(stringResource(R.string.label_android_version), info.androidVersion)
+                    AOSRowDivider()
+                    AOSDataRow(stringResource(R.string.label_api_level), info.sdkInt.toString())
+                    AOSRowDivider()
+                    AOSDataRow(
+                        stringResource(R.string.label_automotive),
+                        stringResource(if (info.isAutomotive) R.string.value_yes else R.string.value_no),
+                    )
                 }
             }
             val vehicle: @Composable (Modifier) -> Unit = { mod ->
@@ -111,6 +163,12 @@ fun HomeScreen(
                         title = info.manufacturer + " " + info.model,
                     )
                     Spacer(Modifier.height(AOSSpacing.md))
+                    AOSDataRow(stringResource(R.string.label_manufacturer), info.manufacturer)
+                    AOSRowDivider()
+                    AOSDataRow(stringResource(R.string.label_brand), info.brand)
+                    AOSRowDivider()
+                    AOSDataRow(stringResource(R.string.label_model), info.model)
+                    AOSRowDivider()
                     AOSDataRow(stringResource(R.string.label_device), info.device)
                     AOSRowDivider()
                     AOSDataRow(
@@ -131,18 +189,20 @@ fun HomeScreen(
             }
             if (wide) {
                 Row(horizontalArrangement = Arrangement.spacedBy(AOSSpacing.md)) {
-                    Box(Modifier.weight(1.05f)) {
-                        Column(verticalArrangement = Arrangement.spacedBy(AOSSpacing.md)) {
-                            cockpit(Modifier.fillMaxWidth())
-                            vehicle(Modifier.fillMaxWidth())
-                        }
+                    Column(Modifier.weight(1.05f), verticalArrangement = Arrangement.spacedBy(AOSSpacing.md)) {
+                        cockpit(Modifier.fillMaxWidth())
+                        vehicle(Modifier.fillMaxWidth())
                     }
-                    Box(Modifier.weight(1f)) { grid(Modifier.fillMaxWidth()) }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AOSSpacing.md)) {
+                        grid(Modifier.fillMaxWidth())
+                        statusPanel(Modifier.fillMaxWidth())
+                    }
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(AOSSpacing.md)) {
                     cockpit(Modifier.fillMaxWidth())
                     grid(Modifier.fillMaxWidth())
+                    statusPanel(Modifier.fillMaxWidth())
                     vehicle(Modifier.fillMaxWidth())
                 }
             }
@@ -269,4 +329,12 @@ private fun HomeTile(
             )
         }
     }
+}
+
+@Composable
+private fun batteryLevelLabel(levelPercent: Int?, unavailableStatus: DegradeStatus?): String = when {
+    levelPercent != null -> "$levelPercent%"
+    unavailableStatus == DegradeStatus.PermissionDenied ->
+        stringResource(R.string.battery_level_permission_denied)
+    else -> stringResource(R.string.value_unavailable)
 }

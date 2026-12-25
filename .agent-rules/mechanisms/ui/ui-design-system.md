@@ -2,18 +2,18 @@
 
 ## 结论
 
-v11「窑瓷蓝白」原生 UI 通过共享 Compose 外壳、主题 token 与控件表达七个目的地及全屏驾驶遮罩；真实能力、语言和主题仍由现有业务机制决定。视觉真来源是代码：`ui/theme/` 的 `Color.kt`（色）、`Type.kt`（字）、`Dimens.kt`（尺寸）与共享组件，本文件记录其约束与链路；不再维护独立的视觉规范文档。旧 v2–v6 视觉与其计划已删除，仅存 git 历史，不得重启。
+v11「窑瓷蓝白」原生 UI 通过共享 Compose 外壳、主题 token 与控件表达五个目的地（首页、对话、浏览器、设置、工程）及全屏驾驶遮罩；真实能力、语言和主题仍由现有业务机制决定。视觉真来源是代码：`ui/theme/` 的 `Color.kt`（色）、`Type.kt`（字）、`Dimens.kt`（尺寸）与共享组件，本文件记录其约束与链路；不再维护独立的视觉规范文档。旧 v2–v6 视觉与其计划已删除，仅存 git 历史，不得重启。
 
 ## 涉及对象
 
 | 层 | 文件/表 | 角色 |
 |---|---|---|
 | Theme | `ui/theme/Color.kt`、`Theme.kt`、`Type.kt`、`Dimens.kt` | 双主题语义色、系统 CJK 字体、等宽数据和共享尺寸 |
-| Components | `ui/components/AOSAppShell.kt` | 七目的地导航轨、Back、标题和自适应双栏 |
+| Components | `ui/components/AOSAppShell.kt` | 五目的地导航轨、Back、标题和自适应双栏 |
 | Components | `AOSSurfaces.kt`、`AOSControls.kt`、`AOSLabels.kt`、`AOSLogo.kt` | 平面卡片、指标、按钮、状态、双语映射和品牌图形 |
 | 入口 | `MainActivity.kt` | 唯一装配点；页面保存状态、常驻 ChatConsole、设置草稿及遮罩 |
-| 页面 | `ui/home/`、`chat/`、`browser/`、`terminal/`、`systempanel/`、`settings/`、`engineer/` | 七个目的地消费共享视觉与业务状态 |
-| 数据 | `ui/state/SystemSnapshot.kt` | 首页和系统面板共用采集口径；VHAL 电量合并与 5 秒刷新 |
+| 页面 | `ui/home/`、`chat/`、`browser/`、`settings/`、`engineer/` | 五个目的地消费共享视觉与业务状态（原系统面板已合并进首页，终端页已移除） |
+| 数据 | `ui/state/SystemSnapshot.kt` | 首页实时系统快照；VHAL 电量合并、5 秒自动刷新与手动刷新 |
 | 草稿 | `ui/settings/SettingsDraft.kt` | 当前 UI 会话内未保存的模型、MCP、名字与密钥输入 |
 | 驾驶 | `ui/voice/DriveVoiceMask.kt` | 覆盖外壳，拦截触控，隐藏底页无障碍语义 |
 | 偏好 | `data/store/ThemeStore.kt`、`i18n/AppLocale.kt` | 手动主题 DataStore；框架 LocaleManager 单点语言状态 |
@@ -26,11 +26,11 @@ v11「窑瓷蓝白」原生 UI 通过共享 Compose 外壳、主题 token 与控
 [Application] ensureDefault → LocaleManager（空值设 zh-CN，否则保留）
 [Activity] ThemeStore 读手动主题 → setTheme → AOSAgentTheme
   └─ [AOSAgentApp] SaveableStateHolder + remember SettingsDraft
-      ├─ [AOSAppShell] 七目的地导航轨 → 当前页面 → theme/components
+      ├─ [AOSAppShell] 五目的地导航轨 → 当前页面 → theme/components
       │   ├─ ChatConsole 始终组合 → entries/request scope/voice callbacks
       │   │   └─ 仅 Chat 可见时渲染 ChatScreen（输入/滚动按目的地保存）
-      │   ├─ Home/SystemPanel → rememberSystemSnapshot
-      │   │   └─ collect + VHAL 电量 → 5s 刷新；离页释放连接/定时任务
+      │   ├─ Home → rememberSystemSnapshot（原系统面板已合并入首页）
+      │   │   └─ collect + VHAL 电量 → 5s 自动刷新 + 手动刷新；离页释放连接/定时任务
       │   └─ （终端页已移除，仅 Agent 内部使用）
       └─ 受限且非首页 → DriveVoiceMask 覆盖全壳 → 语音/返回首页
 [偏好操作] 语言 → LocaleManager / 主题 → ThemeStore → Activity 重建
@@ -40,8 +40,8 @@ v11「窑瓷蓝白」原生 UI 通过共享 Compose 外壳、主题 token 与控
 
 ## 使用点
 
-- 七页共用导航轨；系统 Back 从非首页返回首页；驾驶受限时终端和工程师入口禁用。
-- 首页和系统面板使用同一采集函数而非同一个常驻对象；两者显示真实设备信息、车辆电量和缺失状态，面板支持手动刷新。
+- 五页共用导航轨；系统 Back 从非首页返回首页；驾驶受限时工程师入口禁用。
+- 首页通过 `rememberSystemSnapshot` 展示真实设备信息、车辆电量、网络/平台状态与缺失原因，并支持 5 秒自动刷新与手动刷新（原系统面板页已合并移除）。
 - 设置与工程师页通过 `AOSAdaptivePanes`：可用宽度至少 1150dp 且字体缩放不超过 1.2 才双栏独立滚动，否则纵向滚动。
 - 共享卡片圆角 16dp、内边距 20dp；常规触控至少 72dp、驾驶返回至少 88dp；导航轨宽度 100dp，窄横屏 88dp。
 - 语言入口调用 `AppLocaleController`；通知和页面文案读取 Android 资源。平台不支持应用语言切换时保留当前语言并说明禁用原因。
@@ -73,4 +73,4 @@ v11「窑瓷蓝白」原生 UI 通过共享 Compose 外壳、主题 token 与控
 - **排查**：语言先查 `adb shell cmd locale get-app-locales com.aos.agent` 和英文资源；主题查 ThemeStore 与窗口样式；跨导航状态查 ChatConsole 是否仍组合、草稿是否由根持有；数据查 VHAL 合并与释放。
 - **验证**：运行 `:app:testDebugUnitTest`（`DesignTokensTest` 守护色值与尺寸）、`:app:assembleDebug` 和相关 `:app:connectedDebugAndroidTest`；在 AAOS 模拟器核对七页及遮罩、双主题、英文、字体 1.3、关闭动画、输入/滚动跨导航保留及真实禁用原因。
 
-> 更新时间：2026-12-16
+> 更新时间：2026-12-25

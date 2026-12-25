@@ -15,7 +15,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** 首页与面板使用同一个采集口径；连接和定时任务跟随调用页面释放。 */
+/** 首页使用的实时系统快照；连接和定时任务跟随调用页面释放。 */
 class SystemSnapshot internal constructor(initial: SystemInfo) {
     var info by mutableStateOf(initial.copy(battery = BatterySnapshot(null, null)))
         internal set
